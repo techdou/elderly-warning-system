@@ -19,6 +19,11 @@ public class UserInfoDTO {
     private List<String> permissions;
     private List<MenuDTO> menus;
     
+    // 随访人员特有字段
+    private String gridName;
+    private Integer elderlyCount;
+    private String joinDate;
+    
     /**
      * 菜单 DTO
      */

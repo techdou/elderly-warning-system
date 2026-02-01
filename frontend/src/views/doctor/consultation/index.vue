@@ -7,9 +7,9 @@
 
       <!-- 标签页 -->
       <el-tabs v-model="activeTab" @tab-change="handleTabChange">
-        <el-tab-pane label="待回复" name="pending">
+        <el-tab-pane label="待处理" name="pending">
           <template #label>
-            <span>待回复 <el-badge :value="pendingCount" class="tab-badge" /></span>
+            <span>待处理 <el-badge :value="pendingCount" :hidden="pendingCount === 0" class="tab-badge" /></span>
           </template>
         </el-tab-pane>
         <el-tab-pane label="处理中" name="processing" />
@@ -43,7 +43,7 @@
               <el-tag :type="getStatusType(item.status)" size="small">{{ getStatusName(item.status) }}</el-tag>
             </div>
             <el-button type="primary" size="small" @click="handleReply(item)">
-              {{ activeTab === 'pending' ? '接诊' : '查看' }}
+              {{ activeTab === 'pending' ? '处理' : '查看' }}
             </el-button>
           </div>
         </div>
@@ -262,8 +262,8 @@ const stopRecording = () => {
 
 // 状态映射：前端标签名 -> 后端状态码
 const statusMap = {
-  'pending': 0,    // 待接诊
-  'processing': 1, // 进行中
+  'pending': 1,    // 待处理（进行中但未回复）
+  'processing': 1, // 处理中
   'completed': 2   // 已完成
 }
 
@@ -289,7 +289,7 @@ const getStatusType = (status) => {
 
 // 获取状态名称
 const getStatusName = (status) => {
-  const map = { 0: '待接诊', 1: '进行中', 2: '已完成', 3: '已取消' }
+  const map = { 0: '待分配', 1: '进行中', 2: '已完成', 3: '已取消' }
   return map[status] || '未知'
 }
 
@@ -574,5 +574,9 @@ onUnmounted(() => {
   51%, 100% {
     opacity: 0.3;
   }
+}
+
+.el-pagination {
+  margin-top: 20px;
 }
 </style>

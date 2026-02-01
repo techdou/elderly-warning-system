@@ -1,0 +1,1 @@
+import{aG as t}from"./index-D7BAsbay.js";function o(r){return t({url:"/order/list",method:"get",params:r})}function a(r){return t({url:"/order",method:"post",data:r})}function d(r,e){return t({url:`/order/${r}/status`,method:"put",data:{status:e}})}function n(r){return t({url:`/order/patient/${r}`,method:"get"})}export{o as a,a as c,n as g,d as u};

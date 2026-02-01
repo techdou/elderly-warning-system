@@ -12,21 +12,19 @@
 
       <!-- 搜索 -->
       <el-form :inline="true" :model="queryParams" class="search-form">
-        <el-form-item label="患者姓名">
-          <el-input v-model="queryParams.patientName" placeholder="请输入" clearable />
-        </el-form-item>
         <el-form-item label="医嘱类型">
-          <el-select v-model="queryParams.type" placeholder="全部" clearable>
-            <el-option label="药物医嘱" value="medication" />
-            <el-option label="检查医嘱" value="examination" />
-            <el-option label="生活医嘱" value="lifestyle" />
+          <el-select v-model="queryParams.orderType" placeholder="全部" clearable>
+            <el-option label="长期医嘱" :value="1" />
+            <el-option label="临时医嘱" :value="2" />
+            <el-option label="出院医嘱" :value="3" />
           </el-select>
         </el-form-item>
         <el-form-item label="状态">
           <el-select v-model="queryParams.status" placeholder="全部" clearable>
-            <el-option label="执行中" value="active" />
-            <el-option label="已完成" value="completed" />
-            <el-option label="已停止" value="stopped" />
+            <el-option label="已开立" :value="0" />
+            <el-option label="执行中" :value="1" />
+            <el-option label="已停止" :value="2" />
+            <el-option label="已完成" :value="3" />
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -37,16 +35,16 @@
 
       <!-- 列表 -->
       <el-table :data="orderList" v-loading="loading" border>
-        <el-table-column prop="patientName" label="患者" width="100" />
-        <el-table-column prop="type" label="类型" width="100">
+        <el-table-column prop="elderlyName" label="患者" width="100" />
+        <el-table-column prop="orderType" label="类型" width="100">
           <template #default="{ row }">
-            <el-tag :type="getTypeTag(row.type)" size="small">{{ getTypeName(row.type) }}</el-tag>
+            <el-tag :type="getTypeTag(row.orderType)" size="small">{{ getTypeName(row.orderType) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="content" label="医嘱内容" min-width="250" show-overflow-tooltip />
         <el-table-column prop="createTime" label="开具时间" width="160" />
-        <el-table-column prop="startDate" label="开始日期" width="110" />
-        <el-table-column prop="endDate" label="结束日期" width="110" />
+        <el-table-column prop="startTime" label="开始日期" width="160" />
+        <el-table-column prop="endTime" label="结束日期" width="160" />
         <el-table-column prop="status" label="状态" width="90">
           <template #default="{ row }">
             <el-tag :type="getStatusType(row.status)" size="small">{{ getStatusName(row.status) }}</el-tag>
@@ -55,7 +53,7 @@
         <el-table-column label="操作" width="150" fixed="right">
           <template #default="{ row }">
             <el-button link type="primary" @click="handleView(row)">详情</el-button>
-            <el-button v-if="row.status === 'active'" link type="warning" @click="handleStop(row)">停止</el-button>
+            <el-button v-if="row.status === 1" link type="warning" @click="handleStop(row)">停止</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -78,21 +76,21 @@
             <el-option v-for="p in patientList" :key="p.id" :label="p.name" :value="p.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label="医嘱类型" prop="type">
-          <el-radio-group v-model="form.type">
-            <el-radio label="medication">药物医嘱</el-radio>
-            <el-radio label="examination">检查医嘱</el-radio>
-            <el-radio label="lifestyle">生活医嘱</el-radio>
+        <el-form-item label="医嘱类型" prop="orderType">
+          <el-radio-group v-model="form.orderType">
+            <el-radio :label="1">长期医嘱</el-radio>
+            <el-radio :label="2">临时医嘱</el-radio>
+            <el-radio :label="3">出院医嘱</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="医嘱内容" prop="content">
           <el-input v-model="form.content" type="textarea" :rows="4" placeholder="请输入医嘱内容" />
         </el-form-item>
-        <el-form-item label="开始日期" prop="startDate">
-          <el-date-picker v-model="form.startDate" type="date" placeholder="选择日期" value-format="YYYY-MM-DD" />
+        <el-form-item label="开始时间" prop="startTime">
+          <el-date-picker v-model="form.startTime" type="datetime" placeholder="选择时间" value-format="YYYY-MM-DD HH:mm:ss" />
         </el-form-item>
-        <el-form-item label="结束日期">
-          <el-date-picker v-model="form.endDate" type="date" placeholder="选择日期（可选）" value-format="YYYY-MM-DD" />
+        <el-form-item label="结束时间">
+          <el-date-picker v-model="form.endTime" type="datetime" placeholder="选择时间（可选）" value-format="YYYY-MM-DD HH:mm:ss" />
         </el-form-item>
         <el-form-item label="备注">
           <el-input v-model="form.remark" placeholder="其他说明" />
@@ -119,9 +117,8 @@ const route = useRoute()
 const queryParams = reactive({
   current: 1,
   size: 10,
-  patientName: '',
-  type: '',
-  status: ''
+  orderType: null,
+  status: null
 })
 
 const loading = ref(false)
@@ -133,38 +130,40 @@ const submitLoading = ref(false)
 const dialogVisible = ref(false)
 const formRef = ref()
 const form = reactive({
-  elderlyId: null,  // 后端使用 elderlyId
-  type: 'medication',
+  elderlyId: null,
+  orderType: 1,  // 1-长期医嘱，2-临时医嘱，3-出院医嘱
   content: '',
-  startDate: '',
-  endDate: '',
+  startTime: '',
+  endTime: '',
   remark: ''
 })
 
 const rules = {
   elderlyId: [{ required: true, message: '请选择患者', trigger: 'change' }],
-  type: [{ required: true, message: '请选择类型', trigger: 'change' }],
+  orderType: [{ required: true, message: '请选择类型', trigger: 'change' }],
   content: [{ required: true, message: '请输入医嘱内容', trigger: 'blur' }],
-  startDate: [{ required: true, message: '请选择开始日期', trigger: 'change' }]
+  startTime: [{ required: true, message: '请选择开始时间', trigger: 'change' }]
 }
 
-const getTypeTag = (type) => {
-  const map = { medication: 'primary', examination: 'success', lifestyle: 'info' }
-  return map[type] || ''
+// orderType: 1-长期医嘱，2-临时医嘱，3-出院医嘱
+const getTypeTag = (orderType) => {
+  const map = { 1: 'primary', 2: 'success', 3: 'info' }
+  return map[orderType] || ''
 }
 
-const getTypeName = (type) => {
-  const map = { medication: '药物', examination: '检查', lifestyle: '生活' }
-  return map[type] || type
+const getTypeName = (orderType) => {
+  const map = { 1: '长期医嘱', 2: '临时医嘱', 3: '出院医嘱' }
+  return map[orderType] || orderType
 }
 
+// status: 0-已开立，1-执行中，2-已停止，3-已完成
 const getStatusType = (status) => {
-  const map = { active: 'success', completed: 'info', stopped: 'warning' }
+  const map = { 0: '', 1: 'success', 2: 'warning', 3: 'info' }
   return map[status] || 'info'
 }
 
 const getStatusName = (status) => {
-  const map = { active: '执行中', completed: '已完成', stopped: '已停止' }
+  const map = { 0: '已开立', 1: '执行中', 2: '已停止', 3: '已完成' }
   return map[status] || status
 }
 
@@ -196,18 +195,17 @@ const handleSearch = () => {
 }
 
 const handleReset = () => {
-  queryParams.patientName = ''
-  queryParams.type = ''
-  queryParams.status = ''
+  queryParams.orderType = null
+  queryParams.status = null
   handleSearch()
 }
 
 const handleAdd = () => {
   form.elderlyId = route.query.patientId ? parseInt(route.query.patientId) : (route.query.elderlyId ? parseInt(route.query.elderlyId) : null)
-  form.type = 'medication'
+  form.orderType = 1
   form.content = ''
-  form.startDate = new Date().toISOString().split('T')[0]
-  form.endDate = ''
+  form.startTime = new Date().toISOString().replace('T', ' ').substring(0, 19)
+  form.endTime = ''
   form.remark = ''
   dialogVisible.value = true
 }
@@ -235,7 +233,7 @@ const handleView = (row) => {
 const handleStop = async (row) => {
   await ElMessageBox.confirm('确定停止该医嘱吗？', '提示', { type: 'warning' })
   try {
-    await updateOrderStatus(row.id, 'stopped')
+    await updateOrderStatus(row.id, 2)  // 2-已停止
     ElMessage.success('医嘱已停止')
     getList()
   } catch (error) {

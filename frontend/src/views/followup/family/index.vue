@@ -45,11 +45,7 @@
                   <div class="phone">{{ selectedFamily.phone }}</div>
                 </div>
               </div>
-              <div class="header-right">
-                <el-button size="small" @click="handleCall">
-                  <el-icon><Phone /></el-icon>拨打电话
-                </el-button>
-              </div>
+  
             </div>
 
             <!-- 老人信息 -->
@@ -85,13 +81,22 @@
                 type="textarea"
                 :rows="3"
                 placeholder="输入消息..."
-                @keyup.enter.ctrl="sendMessage"
+                @keydown.enter.exact.prevent="sendMessage"
               />
               <div class="input-actions">
-                <el-button type="primary" @click="sendMessage" :disabled="!inputMessage.trim()">
-                  发送消息
-                </el-button>
-                <span class="tip">Ctrl+Enter 发送</span>
+                <div class="left-actions">
+                  <el-button type="primary" @click="sendMessage" :disabled="!inputMessage.trim()">
+                    发送消息
+                  </el-button>
+                  <el-button 
+                    :type="isRecording ? 'danger' : 'default'" 
+                    @click="toggleVoiceInput"
+                  >
+                    <el-icon><Microphone /></el-icon>
+                    {{ isRecording ? '停止录音' : '语音输入' }}
+                  </el-button>
+                </div>
+                <span class="tip">Enter 发送</span>
               </div>
             </div>
           </div>
@@ -117,9 +122,10 @@
 </template>
 
 <script setup>
-import { ref, computed, nextTick, onMounted } from 'vue'
+import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Phone } from '@element-plus/icons-vue'
+import { getContactList, getMessages, sendMessage as sendMessageApi } from '@/api/contact'
+
 
 const searchKeyword = ref('')
 const familyList = ref([])
@@ -127,6 +133,74 @@ const selectedFamily = ref(null)
 const messageList = ref([])
 const inputMessage = ref('')
 const messageListRef = ref(null)
+
+// 语音输入相关
+const isRecording = ref(false)
+let recognition = null
+
+const initSpeechRecognition = () => {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
+  if (!SpeechRecognition) {
+    return null
+  }
+  
+  const recognizer = new SpeechRecognition()
+  recognizer.continuous = true
+  recognizer.interimResults = true
+  recognizer.lang = 'zh-CN'
+  
+  recognizer.onresult = (event) => {
+    let transcript = ''
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript
+    }
+    inputMessage.value = transcript
+  }
+  
+  recognizer.onend = () => {
+    // 只有手动停止时才设置为 false，这里不做处理
+  }
+  
+  recognizer.onerror = (event) => {
+    isRecording.value = false
+    if (event.error === 'not-allowed') {
+      ElMessage.error('请允许浏览器使用麦克风')
+    } else if (event.error !== 'aborted') {
+      ElMessage.error('语音识别出错，请重试')
+    }
+  }
+  
+  return recognizer
+}
+
+const toggleVoiceInput = () => {
+  if (!recognition) {
+    recognition = initSpeechRecognition()
+    if (!recognition) {
+      ElMessage.warning('您的浏览器不支持语音输入，请使用 Chrome 或 Edge 浏览器')
+      return
+    }
+  }
+  
+  if (isRecording.value) {
+    recognition.stop()
+    isRecording.value = false
+  } else {
+    try {
+      recognition.start()
+      isRecording.value = true
+      ElMessage.info('请开始说话...')
+    } catch (e) {
+      ElMessage.error('启动语音识别失败')
+    }
+  }
+}
+
+onUnmounted(() => {
+  if (recognition) {
+    recognition.stop()
+  }
+})
 
 const quickReplies = [
   '您好，老人今天健康状况良好。',
@@ -156,19 +230,20 @@ const getRiskLabel = (level) => {
 
 const selectFamily = (family) => {
   selectedFamily.value = family
-  loadMessages(family.id)
+  loadMessages(family)
 }
 
-const loadMessages = (familyId) => {
-  // 模拟消息记录
-  messageList.value = [
-    { id: 1, type: 'received', content: '您好，请问我父亲今天的血压情况怎么样？', time: '10:30' },
-    { id: 2, type: 'sent', content: '您好，今天上午测量血压为138/85mmHg，在正常范围内。', time: '10:35' },
-    { id: 3, type: 'received', content: '好的，谢谢您！那他的血糖呢？', time: '10:36' },
-    { id: 4, type: 'sent', content: '空腹血糖6.8mmol/L，也是正常的。请放心，老人家身体状况良好。', time: '10:38' },
-    { id: 5, type: 'received', content: '太好了，辛苦您了！', time: '10:40' },
-    { id: 6, type: 'sent', content: '不客气，这是我们应该做的。有任何问题随时联系我。', time: '10:42' }
-  ]
+const loadMessages = async (family) => {
+  try {
+    const res = await getMessages(family.id, family.elderlyId)
+    if (res.data) {
+      messageList.value = res.data
+      // 后端已标记已读，清除本地未读数
+      family.unread = 0
+    }
+  } catch (error) {
+    console.error('获取消息失败:', error)
+  }
   
   nextTick(() => {
     scrollToBottom()
@@ -181,40 +256,47 @@ const scrollToBottom = () => {
   }
 }
 
-const sendMessage = () => {
+const sendMessage = async () => {
   if (!inputMessage.value.trim()) return
   
-  messageList.value.push({
-    id: Date.now(),
-    type: 'sent',
-    content: inputMessage.value,
-    time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
-  })
-  
-  inputMessage.value = ''
-  
-  nextTick(() => {
-    scrollToBottom()
-  })
+  try {
+    await sendMessageApi({
+      contactId: selectedFamily.value.id,
+      elderlyId: selectedFamily.value.elderlyId,
+      content: inputMessage.value
+    })
+    
+    messageList.value.push({
+      id: Date.now(),
+      type: 'sent',
+      content: inputMessage.value,
+      time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+    })
+    
+    inputMessage.value = ''
+    
+    nextTick(() => {
+      scrollToBottom()
+    })
+  } catch (error) {
+    console.error('发送失败:', error)
+    ElMessage.error('发送失败')
+  }
 }
 
 const useQuickReply = (reply) => {
   inputMessage.value = reply
 }
 
-const handleCall = () => {
-  ElMessage.info(`正在拨打电话：${selectedFamily.value.phone}`)
-}
-
-onMounted(() => {
-  // 模拟家属列表数据
-  familyList.value = [
-    { id: 1, name: '王小明', phone: '13900139001', elderlyName: '王大爷', elderlyRisk: 'high', unread: 2 },
-    { id: 2, name: '李小红', phone: '13900139002', elderlyName: '李奶奶', elderlyRisk: 'medium', unread: 0 },
-    { id: 3, name: '张小华', phone: '13900139003', elderlyName: '张爷爷', elderlyRisk: 'high', unread: 1 },
-    { id: 4, name: '刘小芳', phone: '13900139004', elderlyName: '刘奶奶', elderlyRisk: 'low', unread: 0 },
-    { id: 5, name: '陈小伟', phone: '13900139005', elderlyName: '陈大爷', elderlyRisk: 'medium', unread: 0 }
-  ]
+onMounted(async () => {
+  try {
+    const res = await getContactList()
+    if (res.data) {
+      familyList.value = res.data
+    }
+  } catch (error) {
+    console.error('获取联系人列表失败:', error)
+  }
 })
 </script>
 
@@ -379,6 +461,11 @@ onMounted(() => {
       justify-content: space-between;
       align-items: center;
       margin-top: 8px;
+      
+      .left-actions {
+        display: flex;
+        gap: 8px;
+      }
       
       .tip {
         font-size: 12px;

@@ -23,11 +23,12 @@
           />
         </el-form-item>
         <el-form-item label="日志类型">
-          <el-select v-model="queryParams.type" placeholder="全部" clearable>
-            <el-option label="日常工作" value="daily" />
-            <el-option label="随访记录" value="followup" />
-            <el-option label="预警处置" value="alert" />
-            <el-option label="上门服务" value="service" />
+          <el-select v-model="queryParams.logType" placeholder="全部" clearable style="width: 140px">
+            <el-option label="日常工作" :value="1" />
+            <el-option label="随访记录" :value="2" />
+            <el-option label="上门服务" :value="3" />
+            <el-option label="会议培训" :value="4" />
+            <el-option label="其他" :value="5" />
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -49,18 +50,13 @@
           </div>
           <div class="log-content">
             <div class="log-header">
-              <el-tag :type="getTypeTag(log.type)" size="small">{{ getTypeName(log.type) }}</el-tag>
-              <span class="log-time">{{ log.logTime }}</span>
+              <el-tag :type="getTypeTag(log.logType)" size="small">{{ getTypeName(log.logType) }}</el-tag>
+              <span class="log-time">{{ log.createTime }}</span>
             </div>
             <div class="log-title">{{ log.title }}</div>
             <div class="log-text">{{ log.content }}</div>
             <div class="log-footer">
-              <span v-if="log.elderlyName">
-                <el-icon><User /></el-icon>{{ log.elderlyName }}
-              </span>
-              <span>
-                <el-icon><Location /></el-icon>{{ log.location || '未记录' }}
-              </span>
+              <span>创建时间：{{ log.createTime || '-' }}</span>
             </div>
           </div>
           <div class="log-actions">
@@ -85,12 +81,13 @@
     <!-- 编辑对话框 -->
     <el-dialog v-model="dialogVisible" :title="dialogTitle" width="600px">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="日志类型" prop="type">
-          <el-select v-model="form.type" placeholder="请选择">
-            <el-option label="日常工作" value="daily" />
-            <el-option label="随访记录" value="followup" />
-            <el-option label="预警处置" value="alert" />
-            <el-option label="上门服务" value="service" />
+        <el-form-item label="日志类型" prop="logType">
+          <el-select v-model="form.logType" placeholder="请选择">
+            <el-option label="日常工作" :value="1" />
+            <el-option label="随访记录" :value="2" />
+            <el-option label="上门服务" :value="3" />
+            <el-option label="会议培训" :value="4" />
+            <el-option label="其他" :value="5" />
           </el-select>
         </el-form-item>
         <el-form-item label="日志日期" prop="logDate">
@@ -99,16 +96,14 @@
         <el-form-item label="日志标题" prop="title">
           <el-input v-model="form.title" placeholder="请输入标题" />
         </el-form-item>
-        <el-form-item label="关联老人">
-          <el-select v-model="form.elderlyId" placeholder="请选择（可选）" clearable filterable>
-            <el-option v-for="item in elderlyList" :key="item.id" :label="item.name" :value="item.id" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="位置">
-          <el-input v-model="form.location" placeholder="请输入位置" />
-        </el-form-item>
         <el-form-item label="日志内容" prop="content">
-          <el-input v-model="form.content" type="textarea" :rows="5" placeholder="请输入内容" />
+          <el-input v-model="form.content" type="textarea" :rows="4" placeholder="请输入内容" />
+        </el-form-item>
+        <el-form-item label="问题困难">
+          <el-input v-model="form.problems" type="textarea" :rows="2" placeholder="工作中遇到的问题（可选）" />
+        </el-form-item>
+        <el-form-item label="明日计划">
+          <el-input v-model="form.nextPlan" type="textarea" :rows="2" placeholder="明天的工作计划（可选）" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -122,14 +117,13 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Search, Refresh, User, Location } from '@element-plus/icons-vue'
+import { Plus, Search, Refresh } from '@element-plus/icons-vue'
 import { getWorkLogList, addWorkLog, updateWorkLog, deleteWorkLog } from '@/api/followup'
-import { getGridElderlyList } from '@/api/elderly'
 
 const queryParams = reactive({
   current: 1,
   size: 10,
-  type: '',
+  logType: null,
   startDate: '',
   endDate: ''
 })
@@ -137,7 +131,6 @@ const queryParams = reactive({
 const dateRange = ref([])
 const total = ref(0)
 const logList = ref([])
-const elderlyList = ref([])
 const loading = ref(false)
 const submitLoading = ref(false)
 
@@ -146,33 +139,39 @@ const dialogTitle = computed(() => form.id ? '编辑日志' : '新增日志')
 const formRef = ref()
 const form = reactive({
   id: null,
-  type: 'daily',
+  logType: 1,
   logDate: '',
   title: '',
-  elderlyId: null,
-  location: '',
-  content: ''
+  content: '',
+  problems: '',
+  nextPlan: '',
+  remark: ''
 })
 
 const rules = {
-  type: [{ required: true, message: '请选择日志类型', trigger: 'change' }],
+  logType: [{ required: true, message: '请选择日志类型', trigger: 'change' }],
   logDate: [{ required: true, message: '请选择日志日期', trigger: 'change' }],
   title: [{ required: true, message: '请输入日志标题', trigger: 'blur' }],
   content: [{ required: true, message: '请输入日志内容', trigger: 'blur' }]
 }
 
-const getTypeTag = (type) => {
-  const map = { daily: '', followup: 'success', alert: 'warning', service: 'info' }
-  return map[type] || ''
+// logType: 1-日常工作，2-随访记录，3-上门服务，4-会议培训，5-其他
+const getTypeTag = (logType) => {
+  const map = { 1: '', 2: 'success', 3: 'info', 4: 'warning', 5: 'danger' }
+  return map[logType] || ''
 }
 
-const getTypeName = (type) => {
-  const map = { daily: '日常工作', followup: '随访记录', alert: '预警处置', service: '上门服务' }
-  return map[type] || type
+const getTypeName = (logType) => {
+  const map = { 1: '日常工作', 2: '随访记录', 3: '上门服务', 4: '会议培训', 5: '其他' }
+  return map[logType] || logType
 }
 
-const formatDay = (date) => new Date(date).getDate()
+const formatDay = (date) => {
+  if (!date) return ''
+  return new Date(date).getDate()
+}
 const formatMonth = (date) => {
+  if (!date) return ''
   const d = new Date(date)
   return `${d.getMonth() + 1}月`
 }
@@ -190,15 +189,6 @@ const getList = async () => {
   }
 }
 
-const fetchElderlyList = async () => {
-  try {
-    const res = await getGridElderlyList({ size: 100 })
-    elderlyList.value = res.data?.records || res.data?.list || []
-  } catch (error) {
-    console.error('获取老人列表失败:', error)
-  }
-}
-
 const handleSearch = () => {
   if (dateRange.value && dateRange.value.length === 2) {
     queryParams.startDate = dateRange.value[0]
@@ -210,7 +200,7 @@ const handleSearch = () => {
 
 const handleReset = () => {
   dateRange.value = []
-  queryParams.type = ''
+  queryParams.logType = null
   queryParams.startDate = ''
   queryParams.endDate = ''
   handleSearch()
@@ -218,12 +208,13 @@ const handleReset = () => {
 
 const resetForm = () => {
   form.id = null
-  form.type = 'daily'
+  form.logType = 1
   form.logDate = new Date().toISOString().split('T')[0]
   form.title = ''
-  form.elderlyId = null
-  form.location = ''
   form.content = ''
+  form.problems = ''
+  form.nextPlan = ''
+  form.remark = ''
 }
 
 const handleAdd = () => {
@@ -272,7 +263,6 @@ const handleDelete = (row) => {
 
 onMounted(() => {
   getList()
-  fetchElderlyList()
 })
 </script>
 

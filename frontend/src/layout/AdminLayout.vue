@@ -20,19 +20,9 @@ import Header from './components/Header.vue'
 
 const menuList = [
   {
-    path: '/admin/dashboard',
-    title: '首页',
-    icon: 'HomeFilled'
-  },
-  {
-    path: '/admin/user-manage',
+    path: '/admin/user',
     title: '用户管理',
-    icon: 'User',
-    children: [
-      { path: '/admin/user', title: '用户管理' },
-      { path: '/admin/role', title: '角色管理' },
-      { path: '/admin/permission', title: '权限管理' }
-    ]
+    icon: 'User'
   },
   {
     path: '/admin/grid-manage',
@@ -40,7 +30,9 @@ const menuList = [
     icon: 'Grid',
     children: [
       { path: '/admin/community', title: '社区网格' },
-      { path: '/admin/worker', title: '网格员管理' }
+      { path: '/admin/worker', title: '网格员管理' },
+      { path: '/admin/community-doctor', title: '社区医生' },
+      { path: '/admin/elderly', title: '老人管理' }
     ]
   },
   {

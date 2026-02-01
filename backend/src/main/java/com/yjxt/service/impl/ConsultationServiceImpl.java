@@ -5,8 +5,10 @@ import com.yjxt.entity.Consultation;
 import com.yjxt.entity.ConsultationMessage;
 import com.yjxt.mapper.ConsultationMapper;
 import com.yjxt.mapper.ConsultationMessageMapper;
+import com.yjxt.service.CommunityDoctorService;
 import com.yjxt.service.ConsultationService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,12 +18,14 @@ import java.util.List;
 /**
  * 问诊服务实现
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ConsultationServiceImpl implements ConsultationService {
     
     private final ConsultationMapper consultationMapper;
     private final ConsultationMessageMapper consultationMessageMapper;
+    private final CommunityDoctorService communityDoctorService;
     
     @Override
     public Page<Consultation> getPage(Page<Consultation> page, Long familyId, Long doctorId, Long elderlyId, Integer status) {
@@ -36,7 +40,19 @@ public class ConsultationServiceImpl implements ConsultationService {
     
     @Override
     public void add(Consultation consultation) {
-        consultation.setStatus(0); // 待接诊
+        // 根据老年人所属社区自动匹配医生
+        Long doctorId = communityDoctorService.matchDoctorForElderly(consultation.getElderlyId());
+        if (doctorId != null) {
+            // 匹配成功，自动分配医生，状态设为“进行中”
+            consultation.setDoctorId(doctorId);
+            consultation.setStatus(1); // 进行中
+            consultation.setStartTime(LocalDateTime.now());
+            log.info("问诊自动分配医生: elderlyId={}, doctorId={}", consultation.getElderlyId(), doctorId);
+        } else {
+            // 无法匹配医生，状态设为“待分配”（需管理员手动分配）
+            consultation.setStatus(0); // 待分配
+            log.warn("问诊无法自动匹配医生: elderlyId={}. 老年人可能未分配社区或社区无签约医生", consultation.getElderlyId());
+        }
         consultationMapper.insert(consultation);
     }
     
@@ -92,6 +108,17 @@ public class ConsultationServiceImpl implements ConsultationService {
         message.setSendTime(LocalDateTime.now());
         message.setIsRead(0);
         consultationMessageMapper.insert(message);
+        
+        // 医生发消息时，自动把“待接诊”状态改为“进行中”
+        if (message.getSenderType() == 2) { // 医生发送
+            Consultation consultation = consultationMapper.selectById(message.getConsultationId());
+            if (consultation != null && consultation.getStatus() == 0) {
+                consultation.setStatus(1); // 进行中
+                consultation.setDoctorId(message.getSenderId());
+                consultation.setStartTime(LocalDateTime.now());
+                consultationMapper.updateById(consultation);
+            }
+        }
     }
     
     @Override

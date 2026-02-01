@@ -20,17 +20,14 @@
         </div>
         <template #dropdown>
           <el-dropdown-menu>
-            <el-dropdown-item command="profile">
-              <el-icon><User /></el-icon>
-              个人中心
+            <el-dropdown-item v-if="userStore.role !== 'admin'" command="profile">
+              <el-icon><User /></el-icon>个人中心
             </el-dropdown-item>
-            <el-dropdown-item command="password">
-              <el-icon><Lock /></el-icon>
-              修改密码
+            <el-dropdown-item v-if="userStore.role === 'admin'" command="password">
+              <el-icon><Lock /></el-icon>修改密码
             </el-dropdown-item>
-            <el-dropdown-item divided command="logout">
-              <el-icon><SwitchButton /></el-icon>
-              退出登录
+            <el-dropdown-item command="logout" divided>
+              <el-icon><SwitchButton /></el-icon>退出登录
             </el-dropdown-item>
           </el-dropdown-menu>
         </template>
@@ -73,23 +70,17 @@ const toggleCollapse = () => {
 }
 
 const handleCommand = async (command) => {
-  switch (command) {
-    case 'profile':
-      router.push(props.profilePath)
-      break
-    case 'password':
-      // 可以打开修改密码弹窗
-      break
-    case 'logout':
-      try {
-        await ElMessageBox.confirm('确定要退出登录吗？', '提示', {
-          type: 'warning'
-        })
-        await userStore.logoutAction()
-      } catch {
-        // 用户取消
-      }
-      break
+  if (command === 'profile') {
+    router.push(props.profilePath)
+  } else if (command === 'password') {
+    router.push('/admin/password')
+  } else if (command === 'logout') {
+    try {
+      await ElMessageBox.confirm('确定要退出登录吗？', '提示', { type: 'warning' })
+      await userStore.logoutAction()
+    } catch (e) {
+      // 取消
+    }
   }
 }
 </script>
@@ -129,6 +120,12 @@ const handleCommand = async (command) => {
       align-items: center;
       gap: 8px;
       cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+      
+      &:hover {
+        background-color: #f5f7fa;
+      }
       
       .username {
         color: #606266;

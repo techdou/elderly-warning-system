@@ -24,10 +24,9 @@ const familyRoutes = [
   {
     path: '/family',
     component: () => import('@/layout/FamilyLayout.vue'),
-    redirect: '/family/dashboard',
+    redirect: '/family/elderly',
     meta: { title: '家属端', roles: ['family'] },
     children: [
-      { path: 'dashboard', name: 'FamilyDashboard', component: () => import('@/views/family/dashboard/index.vue'), meta: { title: '首页' } },
       { path: 'elderly', name: 'ElderlyManage', component: () => import('@/views/family/elderly/index.vue'), meta: { title: '老年人档案' } },
       { path: 'elderly/:id', name: 'ElderlyDetail', component: () => import('@/views/family/elderly/detail.vue'), meta: { title: '档案详情' } },
       { path: 'health/record', name: 'HealthRecord', component: () => import('@/views/family/health/record.vue'), meta: { title: '健康填报' } },
@@ -35,6 +34,7 @@ const familyRoutes = [
       { path: 'alert', name: 'FamilyAlert', component: () => import('@/views/family/alert/index.vue'), meta: { title: '预警消息' } },
       { path: 'alert/:id', name: 'FamilyAlertDetail', component: () => import('@/views/family/alert/detail.vue'), meta: { title: '预警详情' } },
       { path: 'followup', name: 'FamilyFollowup', component: () => import('@/views/family/followup/index.vue'), meta: { title: '随访记录' } },
+      { path: 'contact', name: 'FamilyWorkerContact', component: () => import('@/views/family/contact/index.vue'), meta: { title: '随访人员沟通' } },
       { path: 'consultation', name: 'FamilyConsultation', component: () => import('@/views/family/consultation/index.vue'), meta: { title: '问诊记录' } },
       { path: 'knowledge', name: 'HealthKnowledge', component: () => import('@/views/family/knowledge/index.vue'), meta: { title: '健康知识' } },
       { path: 'knowledge/:id', name: 'KnowledgeDetail', component: () => import('@/views/family/knowledge/detail.vue'), meta: { title: '知识详情' } },
@@ -48,10 +48,9 @@ const followupRoutes = [
   {
     path: '/followup',
     component: () => import('@/layout/FollowupLayout.vue'),
-    redirect: '/followup/dashboard',
+    redirect: '/followup/elderly',
     meta: { title: '随访人员端', roles: ['followup'] },
     children: [
-      { path: 'dashboard', name: 'FollowupDashboard', component: () => import('@/views/followup/dashboard/index.vue'), meta: { title: '首页' } },
       { path: 'elderly', name: 'GridElderly', component: () => import('@/views/followup/elderly/index.vue'), meta: { title: '网格老年人' } },
       { path: 'elderly/:id', name: 'GridElderlyDetail', component: () => import('@/views/followup/elderly/detail.vue'), meta: { title: '老年人详情' } },
       { path: 'task', name: 'FollowupTask', component: () => import('@/views/followup/task/index.vue'), meta: { title: '随访任务' } },
@@ -73,10 +72,9 @@ const doctorRoutes = [
   {
     path: '/doctor',
     component: () => import('@/layout/DoctorLayout.vue'),
-    redirect: '/doctor/dashboard',
+    redirect: '/doctor/patient',
     meta: { title: '医生端', roles: ['doctor'] },
     children: [
-      { path: 'dashboard', name: 'DoctorDashboard', component: () => import('@/views/doctor/dashboard/index.vue'), meta: { title: '首页' } },
       { path: 'patient', name: 'PatientList', component: () => import('@/views/doctor/patient/index.vue'), meta: { title: '患者列表' } },
       { path: 'patient/:id', name: 'PatientDetail', component: () => import('@/views/doctor/patient/detail.vue'), meta: { title: '患者详情' } },
       { path: 'alert', name: 'DoctorAlert', component: () => import('@/views/doctor/alert/index.vue'), meta: { title: '风险预警' } },
@@ -96,22 +94,24 @@ const adminRoutes = [
   {
     path: '/admin',
     component: () => import('@/layout/AdminLayout.vue'),
-    redirect: '/admin/dashboard',
+    redirect: '/admin/user',
     meta: { title: '系统管理端', roles: ['admin'] },
     children: [
-      { path: 'dashboard', name: 'AdminDashboard', component: () => import('@/views/admin/dashboard/index.vue'), meta: { title: '首页' } },
       { path: 'user', name: 'UserManage', component: () => import('@/views/admin/user/index.vue'), meta: { title: '用户管理' } },
       { path: 'role', name: 'RoleManage', component: () => import('@/views/admin/role/index.vue'), meta: { title: '角色管理' } },
       { path: 'permission', name: 'PermissionManage', component: () => import('@/views/admin/permission/index.vue'), meta: { title: '权限管理' } },
       { path: 'community', name: 'CommunityManage', component: () => import('@/views/admin/community/index.vue'), meta: { title: '社区网格' } },
       { path: 'worker', name: 'WorkerManage', component: () => import('@/views/admin/worker/index.vue'), meta: { title: '网格员管理' } },
+      { path: 'community-doctor', name: 'CommunityDoctorManage', component: () => import('@/views/admin/community-doctor/index.vue'), meta: { title: '社区医生' } },
+      { path: 'elderly', name: 'AdminElderlyManage', component: () => import('@/views/admin/elderly/index.vue'), meta: { title: '老人管理' } },
       { path: 'disease', name: 'DiseaseManage', component: () => import('@/views/admin/disease/index.vue'), meta: { title: '慢性病配置' } },
       { path: 'alert-rule', name: 'AlertRuleManage', component: () => import('@/views/admin/alert-rule/index.vue'), meta: { title: '预警规则' } },
       { path: 'ai-model', name: 'AIModelManage', component: () => import('@/views/admin/ai-model/index.vue'), meta: { title: 'AI模型管理' } },
       { path: 'alert-monitor', name: 'AlertMonitor', component: () => import('@/views/admin/alert-monitor/index.vue'), meta: { title: '预警监控' } },
       { path: 'statistics', name: 'SystemStatistics', component: () => import('@/views/admin/statistics/index.vue'), meta: { title: '数据统计' } },
       { path: 'log', name: 'OperationLog', component: () => import('@/views/admin/log/index.vue'), meta: { title: '操作日志' } },
-      { path: 'config', name: 'SystemConfig', component: () => import('@/views/admin/config/index.vue'), meta: { title: '系统配置' } }
+      { path: 'config', name: 'SystemConfig', component: () => import('@/views/admin/config/index.vue'), meta: { title: '系统配置' } },
+      { path: 'password', name: 'AdminPassword', component: () => import('@/views/admin/password/index.vue'), meta: { title: '修改密码' } }
     ]
   }
 ]

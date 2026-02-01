@@ -66,10 +66,10 @@ export const useUserStore = defineStore('user', {
     // 根据角色跳转首页
     redirectToHome() {
       const roleHomeMap = {
-        family: '/family/dashboard',
-        followup: '/followup/dashboard',
-        doctor: '/doctor/dashboard',
-        admin: '/admin/dashboard'
+        family: '/family/elderly',
+        followup: '/followup/elderly',
+        doctor: '/doctor/patient',
+        admin: '/admin/user'
       }
       const homePath = roleHomeMap[this.role] || '/login'
       router.push(homePath)

@@ -1,12 +1,13 @@
 package com.yjxt.controller;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yjxt.common.PageQuery;
 import com.yjxt.common.PageResult;
 import com.yjxt.common.Result;
-import com.yjxt.entity.ElderlyChronicDisease;
-import com.yjxt.entity.ElderlyInfo;
-import com.yjxt.entity.FamilyBinding;
+import com.yjxt.entity.*;
+import com.yjxt.mapper.CommunityDoctorMapper;
+import com.yjxt.mapper.GridWorkerMapper;
 import com.yjxt.security.SecurityUtils;
 import com.yjxt.service.ElderlyService;
 import lombok.RequiredArgsConstructor;
@@ -24,11 +25,16 @@ import java.util.Map;
 public class ElderlyController {
     
     private final ElderlyService elderlyService;
+    private final CommunityDoctorMapper communityDoctorMapper;
+    private final GridWorkerMapper gridWorkerMapper;
     
     // ========== 老年人档案相关 ==========
     
     /**
      * 获取老年人列表（分页）
+     * 根据角色进行数据权限过滤：
+     * - 医生：只能看到自己负责社区的老人
+     * - 管理员：可以看到所有老人
      */
     @GetMapping("/list")
     public Result<PageResult<ElderlyInfo>> list(
@@ -38,6 +44,33 @@ public class ElderlyController {
             @RequestParam(required = false) Long gridWorkerId,
             @RequestParam(required = false) Integer status) {
         Page<ElderlyInfo> page = new Page<>(pageQuery.getCurrent(), pageQuery.getSize());
+        
+        String role = SecurityUtils.getCurrentRole();
+        Long userId = SecurityUtils.getCurrentUserId();
+        
+        // 医生角色：只能查看自己负责社区的老人
+        if ("doctor".equals(role)) {
+            // 查询医生负责的社区列表
+            LambdaQueryWrapper<CommunityDoctor> cdWrapper = new LambdaQueryWrapper<>();
+            cdWrapper.eq(CommunityDoctor::getDoctorUserId, userId)
+                     .eq(CommunityDoctor::getStatus, 1)
+                     .eq(CommunityDoctor::getDeleted, 0);
+            java.util.List<CommunityDoctor> doctorCommunities = communityDoctorMapper.selectList(cdWrapper);
+            
+            if (doctorCommunities.isEmpty()) {
+                // 医生没有负责任何社区，返回空列表
+                return Result.success(PageResult.of(new Page<>()));
+            }
+            
+            java.util.List<Long> communityIds = doctorCommunities.stream()
+                    .map(CommunityDoctor::getCommunityId)
+                    .collect(java.util.stream.Collectors.toList());
+            
+            Page<ElderlyInfo> result = elderlyService.getElderlyPageByCommunities(page, name, communityIds, status);
+            return Result.success(PageResult.of(result));
+        }
+        
+        // 管理员或其他角色：返回全部数据
         Page<ElderlyInfo> result = elderlyService.getElderlyPage(page, name, communityId, gridWorkerId, status);
         return Result.success(PageResult.of(result));
     }
@@ -56,14 +89,24 @@ public class ElderlyController {
      */
     @PostMapping
     public Result<Void> add(@RequestBody ElderlyInfo elderlyInfo) {
-        // 如果没有指定网格员，自动关联到当前登录的网格员
-        if (elderlyInfo.getGridWorkerId() == null) {
-            Long userId = SecurityUtils.getCurrentUserId();
-            Long gridWorkerId = elderlyService.getGridWorkerIdByUserId(userId);
-            if (gridWorkerId != null) {
-                elderlyInfo.setGridWorkerId(gridWorkerId);
+        Long userId = SecurityUtils.getCurrentUserId();
+        String role = SecurityUtils.getCurrentRole();
+        
+        // 如果是随访人员，自动关联网格员和社区
+        if ("followup".equals(role)) {
+            GridWorker worker = gridWorkerMapper.selectByUserId(userId);
+            if (worker != null) {
+                // 自动设置网格员ID
+                if (elderlyInfo.getGridWorkerId() == null) {
+                    elderlyInfo.setGridWorkerId(worker.getId());
+                }
+                // 自动继承网格员的社区ID
+                if (elderlyInfo.getCommunityId() == null && worker.getCommunityId() != null) {
+                    elderlyInfo.setCommunityId(worker.getCommunityId());
+                }
             }
         }
+        
         elderlyService.addElderly(elderlyInfo);
         return Result.success();
     }
@@ -89,17 +132,28 @@ public class ElderlyController {
     
     /**
      * 获取网格员管辖的老年人列表
+     * 根据网格员所属社区进行数据权限过滤
      */
     @GetMapping("/grid/list")
     public Result<PageResult<ElderlyInfo>> gridList(
             PageQuery pageQuery,
-            @RequestParam(required = false) Long workerId) {
-        // 如果没有传递workerId，使用当前登录用户ID
-        if (workerId == null) {
-            workerId = SecurityUtils.getCurrentUserId();
-        }
+            @RequestParam(required = false) Long workerId,
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String riskLevel,
+            @RequestParam(required = false) Long diseaseId) {
+        Long userId = SecurityUtils.getCurrentUserId();
         Page<ElderlyInfo> page = new Page<>(pageQuery.getCurrent(), pageQuery.getSize());
-        Page<ElderlyInfo> result = elderlyService.getElderlyByGridWorker(page, workerId);
+        
+        // 查询当前用户对应的网格员记录
+        GridWorker worker = gridWorkerMapper.selectByUserId(userId);
+        
+        if (worker == null || worker.getCommunityId() == null) {
+            // 没有网格员记录或没有分配社区，返回空列表
+            return Result.success(PageResult.of(new Page<>()));
+        }
+        
+        // 根据网格员所属社区查询老人
+        Page<ElderlyInfo> result = elderlyService.getElderlyPageByCommunity(page, worker.getCommunityId(), name);
         return Result.success(PageResult.of(result));
     }
     

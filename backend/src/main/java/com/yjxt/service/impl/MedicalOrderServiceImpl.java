@@ -1,6 +1,5 @@
 package com.yjxt.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yjxt.entity.MedicalOrder;
 import com.yjxt.mapper.MedicalOrderMapper;
@@ -22,13 +21,7 @@ public class MedicalOrderServiceImpl implements MedicalOrderService {
     
     @Override
     public Page<MedicalOrder> getPage(Page<MedicalOrder> page, Long elderlyId, Long doctorId, Integer orderType, Integer status) {
-        LambdaQueryWrapper<MedicalOrder> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(elderlyId != null, MedicalOrder::getElderlyId, elderlyId)
-               .eq(doctorId != null, MedicalOrder::getDoctorId, doctorId)
-               .eq(orderType != null, MedicalOrder::getOrderType, orderType)
-               .eq(status != null, MedicalOrder::getStatus, status)
-               .orderByDesc(MedicalOrder::getCreateTime);
-        return medicalOrderMapper.selectPage(page, wrapper);
+        return medicalOrderMapper.selectPageWithDetail(page, elderlyId, doctorId, orderType, status);
     }
     
     @Override

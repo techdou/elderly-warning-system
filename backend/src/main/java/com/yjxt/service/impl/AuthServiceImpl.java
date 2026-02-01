@@ -1,11 +1,18 @@
 package com.yjxt.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.yjxt.dto.LoginDTO;
 import com.yjxt.dto.RegisterDTO;
 import com.yjxt.dto.LoginResultDTO;
 import com.yjxt.dto.UserInfoDTO;
 import com.yjxt.entity.SysUser;
+import com.yjxt.entity.GridWorker;
+import com.yjxt.entity.ElderlyInfo;
+import com.yjxt.entity.GridCommunity;
 import com.yjxt.mapper.SysUserMapper;
+import com.yjxt.mapper.GridWorkerMapper;
+import com.yjxt.mapper.ElderlyInfoMapper;
+import com.yjxt.mapper.GridCommunityMapper;
 import com.yjxt.security.JwtUtils;
 import com.yjxt.security.SecurityUtils;
 import com.yjxt.service.AuthService;
@@ -13,6 +20,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.format.DateTimeFormatter;
 
 /**
  * 认证服务实现
@@ -22,6 +31,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthServiceImpl implements AuthService {
     
     private final SysUserMapper userMapper;
+    private final GridWorkerMapper gridWorkerMapper;
+    private final ElderlyInfoMapper elderlyInfoMapper;
+    private final GridCommunityMapper gridCommunityMapper;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtils jwtUtils;
     
@@ -112,6 +124,36 @@ public class AuthServiceImpl implements AuthService {
         userInfo.setPhone(user.getPhone());
         userInfo.setAvatar(user.getAvatar());
         userInfo.setRole(user.getRoleCode());
+        
+        // 如果是随访人员，查询额外信息
+        if ("followup".equals(user.getRoleCode())) {
+            LambdaQueryWrapper<GridWorker> gwWrapper = new LambdaQueryWrapper<>();
+            gwWrapper.eq(GridWorker::getUserId, userId)
+                     .eq(GridWorker::getDeleted, 0);
+            GridWorker worker = gridWorkerMapper.selectOne(gwWrapper);
+            
+            if (worker != null) {
+                // 获取网格名称
+                if (worker.getCommunityId() != null) {
+                    GridCommunity community = gridCommunityMapper.selectById(worker.getCommunityId());
+                    if (community != null) {
+                        userInfo.setGridName(community.getName());
+                    }
+                }
+                
+                // 获取管辖老人数量
+                LambdaQueryWrapper<ElderlyInfo> elderlyWrapper = new LambdaQueryWrapper<>();
+                elderlyWrapper.eq(ElderlyInfo::getGridWorkerId, worker.getId())
+                              .eq(ElderlyInfo::getDeleted, 0);
+                Long elderlyCount = elderlyInfoMapper.selectCount(elderlyWrapper);
+                userInfo.setElderlyCount(elderlyCount.intValue());
+                
+                // 获取入职时间
+                if (worker.getEntryDate() != null) {
+                    userInfo.setJoinDate(worker.getEntryDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+                }
+            }
+        }
         
         return userInfo;
     }

@@ -20,11 +20,6 @@ import Header from './components/Header.vue'
 
 const menuList = [
   {
-    path: '/family/dashboard',
-    title: '首页',
-    icon: 'HomeFilled'
-  },
-  {
     path: '/family/elderly',
     title: '老年人档案',
     icon: 'User'
@@ -47,6 +42,11 @@ const menuList = [
     path: '/family/followup',
     title: '随访记录',
     icon: 'Notebook'
+  },
+  {
+    path: '/family/contact',
+    title: '随访人员沟通',
+    icon: 'ChatLineSquare'
   },
   {
     path: '/family/consultation',

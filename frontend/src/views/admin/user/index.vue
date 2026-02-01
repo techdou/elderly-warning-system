@@ -45,17 +45,17 @@
       
       <!-- 数据表格 -->
       <el-table :data="tableData" stripe v-loading="loading">
-        <el-table-column prop="username" label="用户名" width="120" fixed="left" />
-        <el-table-column prop="realName" label="姓名" width="100" />
-        <el-table-column prop="phone" label="手机号" width="130" />
-        <el-table-column prop="roleCode" label="角色" width="100">
+        <el-table-column prop="username" label="用户名" min-width="120" />
+        <el-table-column prop="realName" label="姓名" min-width="100" />
+        <el-table-column prop="phone" label="手机号" min-width="130" />
+        <el-table-column prop="roleCode" label="角色" min-width="100">
           <template #default="{ row }">
             <el-tag :type="getRoleType(row.roleCode)">
               {{ getRoleName(row.roleCode) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="status" label="状态" width="80">
+        <el-table-column prop="status" label="状态" min-width="80">
           <template #default="{ row }">
             <el-switch
               v-model="row.status"
@@ -65,9 +65,9 @@
             />
           </template>
         </el-table-column>
-        <el-table-column prop="lastLoginTime" label="最后登录时间" width="180" />
-        <el-table-column prop="createTime" label="创建时间" width="180" />
-        <el-table-column label="操作" width="200" fixed="right">
+        <el-table-column prop="lastLoginTime" label="最后登录时间" min-width="180" />
+        <el-table-column prop="createTime" label="创建时间" min-width="180" />
+        <el-table-column label="操作" width="180" fixed="right">
           <template #default="{ row }">
             <el-button type="primary" link size="small" @click="handleEdit(row)">
               编辑

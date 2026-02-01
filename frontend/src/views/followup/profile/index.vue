@@ -19,6 +19,7 @@
           
           <div class="profile-actions">
             <el-button type="primary" @click="handleEditProfile">编辑资料</el-button>
+            <el-button type="danger" @click="handleLogout">退出登录</el-button>
           </div>
         </el-card>
 
@@ -125,10 +126,12 @@
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { getUserInfo, updateUserProfile, changePassword } from '@/api/auth'
 import { getWorkStatistics } from '@/api/followup'
+import { useUserStore } from '@/store/user'
 
+const userStore = useUserStore()
 const loading = ref(false)
 
 const userInfo = reactive({
@@ -198,10 +201,7 @@ const editForm = reactive({
 
 const editRules = {
   name: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
-  phone: [
-    { required: true, message: '请输入联系电话', trigger: 'blur' },
-    { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号', trigger: 'blur' }
-  ]
+  phone: [{ required: true, message: '请输入联系电话', trigger: 'blur' }]
 }
 
 const handleEditProfile = () => {
@@ -245,12 +245,27 @@ const handleSaveNotify = () => {
   ElMessage.success('通知设置已保存')
 }
 
+const handleLogout = async () => {
+  try {
+    await ElMessageBox.confirm('确定要退出登录吗？', '提示', { type: 'warning' })
+    await userStore.logoutAction()
+  } catch {
+    // 用户取消
+  }
+}
+
 const fetchUserInfo = async () => {
   loading.value = true
   try {
     const res = await getUserInfo()
-    if (res.data) {
-      Object.assign(userInfo, res.data)
+    if (res.data && res.data.userInfo) {
+      const info = res.data.userInfo
+      userInfo.username = info.username || ''
+      userInfo.name = info.realName || info.name || ''
+      userInfo.phone = info.phone || ''
+      userInfo.gridName = info.gridName || ''
+      userInfo.elderlyCount = info.elderlyCount || 0
+      userInfo.joinDate = info.joinDate || ''
     }
   } catch (error) {
     console.error('获取用户信息失败:', error)

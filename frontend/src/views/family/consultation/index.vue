@@ -114,7 +114,7 @@
       <div v-if="currentConsultation" class="consultation-detail">
         <el-descriptions :column="2" border>
           <el-descriptions-item label="老人姓名">{{ currentConsultation.elderlyName }}</el-descriptions-item>
-          <el-descriptions-item label="接诊医生">{{ currentConsultation.doctorName || '等待分配' }}</el-descriptions-item>
+          <el-descriptions-item label="接诊医生">{{ currentConsultation.doctorName || '系统分配中' }}</el-descriptions-item>
           <el-descriptions-item label="发起时间">{{ currentConsultation.createTime }}</el-descriptions-item>
           <el-descriptions-item label="状态">
             <el-tag :type="getStatusType(currentConsultation.status)">{{ getStatusName(currentConsultation.status) }}</el-tag>

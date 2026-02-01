@@ -24,32 +24,31 @@ public class CommunityController {
     
     private final CommunityService communityService;
     
-    // ========== 社区相关 ==========
+    // ========== 网格相关 ==========
     
     /**
-     * 获取社区树形结构
+     * 获取所有网格列表（用于下拉选择）
      */
     @GetMapping("/tree")
     public Result<List<GridCommunity>> tree() {
-        List<GridCommunity> tree = communityService.getCommunityTree();
-        return Result.success(tree);
+        List<GridCommunity> list = communityService.getAllCommunities();
+        return Result.success(list);
     }
     
     /**
-     * 获取社区列表（分页）
+     * 获取网格列表（分页）
      */
     @GetMapping("/list")
     public Result<PageResult<GridCommunity>> list(
             PageQuery pageQuery,
-            @RequestParam(required = false) String name,
-            @RequestParam(required = false) Integer level) {
+            @RequestParam(required = false) String name) {
         Page<GridCommunity> page = new Page<>(pageQuery.getCurrent(), pageQuery.getSize());
-        Page<GridCommunity> result = communityService.getCommunityPage(page, name, level);
+        Page<GridCommunity> result = communityService.getCommunityPage(page, name);
         return Result.success(PageResult.of(result));
     }
     
     /**
-     * 获取社区详情
+     * 获取网格详情
      */
     @GetMapping("/{id}")
     public Result<GridCommunity> getById(@PathVariable Long id) {
@@ -58,7 +57,7 @@ public class CommunityController {
     }
     
     /**
-     * 新增社区
+     * 新增网格
      */
     @PostMapping
     @PreAuthorize("hasRole('admin')")
@@ -68,7 +67,7 @@ public class CommunityController {
     }
     
     /**
-     * 修改社区
+     * 修改网格
      */
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('admin')")
@@ -79,7 +78,7 @@ public class CommunityController {
     }
     
     /**
-     * 删除社区
+     * 删除网格
      */
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('admin')")

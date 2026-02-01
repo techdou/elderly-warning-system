@@ -1,5 +1,6 @@
 package com.yjxt.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.yjxt.common.BaseEntity;
 import lombok.Data;
@@ -114,4 +115,12 @@ public class ElderlyInfo extends BaseEntity {
      * 备注
      */
     private String remark;
+    
+    // ========== 非数据库字段 ==========
+    
+    /**
+     * 社区名称（关联查询）
+     */
+    @TableField(exist = false)
+    private String communityName;
 }

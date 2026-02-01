@@ -1,147 +1,80 @@
 <template>
-  <div class="community-manage">
-    <el-row :gutter="20">
-      <!-- 左侧树形结构 -->
-      <el-col :span="8">
-        <div class="page-card tree-card">
-          <div class="card-header">
-            <h3>社区网格</h3>
-            <el-button type="primary" size="small" @click="handleAddRoot">
-              <el-icon><Plus /></el-icon>
-              新增
-            </el-button>
-          </div>
-          <el-input
-            v-model="filterText"
-            placeholder="输入关键字过滤"
-            clearable
-            class="filter-input"
-          />
-          <el-tree
-            ref="treeRef"
-            :data="treeData"
-            :props="{ label: 'name', children: 'children' }"
-            :filter-node-method="filterNode"
-            node-key="id"
-            highlight-current
-            :expand-on-click-node="false"
-            @node-click="handleNodeClick"
-          >
-            <template #default="{ node, data }">
-              <div class="tree-node">
-                <span class="node-label">
-                  <el-icon v-if="data.level === 1"><Location /></el-icon>
-                  <el-icon v-else-if="data.level <= 3"><OfficeBuilding /></el-icon>
-                  <el-icon v-else><Grid /></el-icon>
-                  {{ node.label }}
-                </span>
-                <span class="node-actions">
-                  <el-button type="primary" link size="small" @click.stop="handleAdd(data)">
-                    <el-icon><Plus /></el-icon>
-                  </el-button>
-                  <el-button type="primary" link size="small" @click.stop="handleEdit(data)">
-                    <el-icon><Edit /></el-icon>
-                  </el-button>
-                  <el-button type="danger" link size="small" @click.stop="handleDelete(data)">
-                    <el-icon><Delete /></el-icon>
-                  </el-button>
-                </span>
-              </div>
-            </template>
-          </el-tree>
+  <div class="page-container">
+    <el-card class="page-card">
+      <template #header>
+        <div class="card-header">
+          <span>社区网格管理</span>
+          <el-button type="primary" @click="handleAdd">
+            <el-icon><Plus /></el-icon>新增网格
+          </el-button>
         </div>
-      </el-col>
-      
-      <!-- 右侧详情 -->
-      <el-col :span="16">
-        <div class="page-card detail-card">
-          <template v-if="currentNode">
-            <h3>{{ currentNode.name }} 详情</h3>
-            <el-descriptions :column="2" border>
-              <el-descriptions-item label="名称">{{ currentNode.name }}</el-descriptions-item>
-              <el-descriptions-item label="编码">{{ currentNode.code }}</el-descriptions-item>
-              <el-descriptions-item label="层级">
-                <el-tag size="small">{{ getLevelName(currentNode.level) }}</el-tag>
-              </el-descriptions-item>
-              <el-descriptions-item label="状态">
-                <el-tag :type="currentNode.status === 1 ? 'success' : 'danger'" size="small">
-                  {{ currentNode.status === 1 ? '启用' : '禁用' }}
-                </el-tag>
-              </el-descriptions-item>
-              <el-descriptions-item label="负责人">{{ currentNode.leaderName || '-' }}</el-descriptions-item>
-              <el-descriptions-item label="联系电话">{{ currentNode.leaderPhone || '-' }}</el-descriptions-item>
-              <el-descriptions-item label="详细地址" :span="2">{{ currentNode.address || '-' }}</el-descriptions-item>
-              <el-descriptions-item label="备注" :span="2">{{ currentNode.remark || '-' }}</el-descriptions-item>
-            </el-descriptions>
-            
-            <!-- 下属网格员/老年人统计 -->
-            <div class="statistics" v-if="currentNode.level >= 4">
-              <h4>管辖统计</h4>
-              <el-row :gutter="20">
-                <el-col :span="8">
-                  <div class="stat-item">
-                    <div class="stat-value">{{ statistics.workerCount }}</div>
-                    <div class="stat-label">网格员</div>
-                  </div>
-                </el-col>
-                <el-col :span="8">
-                  <div class="stat-item">
-                    <div class="stat-value">{{ statistics.elderlyCount }}</div>
-                    <div class="stat-label">老年人</div>
-                  </div>
-                </el-col>
-                <el-col :span="8">
-                  <div class="stat-item">
-                    <div class="stat-value">{{ statistics.alertCount }}</div>
-                    <div class="stat-label">待处理预警</div>
-                  </div>
-                </el-col>
-              </el-row>
-            </div>
-          </template>
-          <el-empty v-else description="请选择左侧社区节点查看详情" />
-        </div>
-      </el-col>
-    </el-row>
-    
-    <!-- 新增/编辑弹窗 -->
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
-      width="550px"
-      :close-on-click-modal="false"
-    >
-      <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="formRules"
-        label-width="100px"
-      >
-        <el-form-item label="上级节点">
-          <el-tree-select
-            v-model="formData.parentId"
-            :data="treeSelectData"
-            :props="{ label: 'name', value: 'id', children: 'children' }"
-            placeholder="请选择上级节点"
-            check-strictly
-            clearable
-            style="width: 100%"
-          />
+      </template>
+
+      <!-- 搜索区域 -->
+      <el-form :inline="true" :model="queryParams" class="search-form">
+        <el-form-item label="网格名称">
+          <el-input v-model="queryParams.name" placeholder="请输入网格名称" clearable style="width: 200px" />
         </el-form-item>
-        <el-form-item label="名称" prop="name">
-          <el-input v-model="formData.name" placeholder="请输入名称" />
+        <el-form-item>
+          <el-button type="primary" @click="handleSearch">
+            <el-icon><Search /></el-icon>搜索
+          </el-button>
+          <el-button @click="handleReset">
+            <el-icon><Refresh /></el-icon>重置
+          </el-button>
+        </el-form-item>
+      </el-form>
+
+      <!-- 列表 -->
+      <el-table :data="tableData" v-loading="loading" border>
+        <el-table-column prop="name" label="网格名称" min-width="180" />
+        <el-table-column prop="code" label="编码" width="150" />
+        <el-table-column prop="address" label="详细地址" min-width="200" show-overflow-tooltip />
+        <el-table-column prop="leaderName" label="负责人" width="100">
+          <template #default="{ row }">{{ row.leaderName || '-' }}</template>
+        </el-table-column>
+        <el-table-column prop="leaderPhone" label="联系电话" width="130">
+          <template #default="{ row }">{{ row.leaderPhone || '-' }}</template>
+        </el-table-column>
+        <el-table-column prop="status" label="状态" width="80" align="center">
+          <template #default="{ row }">
+            <el-tag :type="row.status === 1 ? 'success' : 'danger'" size="small">
+              {{ row.status === 1 ? '启用' : '禁用' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="150" fixed="right">
+          <template #default="{ row }">
+            <el-button link type="primary" @click="handleEdit(row)">编辑</el-button>
+            <el-popconfirm title="确认删除该网格？" @confirm="handleDelete(row)">
+              <template #reference>
+                <el-button link type="danger">删除</el-button>
+              </template>
+            </el-popconfirm>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <!-- 分页 -->
+      <el-pagination
+        v-model:current-page="queryParams.current"
+        v-model:page-size="queryParams.size"
+        :page-sizes="[10, 20, 50]"
+        :total="total"
+        layout="total, sizes, prev, pager, next, jumper"
+        @size-change="getList"
+        @current-change="getList"
+      />
+    </el-card>
+
+    <!-- 新增/编辑弹窗 -->
+    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="550px" :close-on-click-modal="false">
+      <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
+        <el-form-item label="网格名称" prop="name">
+          <el-input v-model="formData.name" placeholder="请输入网格名称" />
         </el-form-item>
         <el-form-item label="编码" prop="code">
           <el-input v-model="formData.code" placeholder="请输入编码" />
-        </el-form-item>
-        <el-form-item label="层级" prop="level">
-          <el-select v-model="formData.level" placeholder="请选择层级" style="width: 100%">
-            <el-option label="省/市" :value="1" />
-            <el-option label="区/县" :value="2" />
-            <el-option label="街道" :value="3" />
-            <el-option label="社区" :value="4" />
-            <el-option label="网格" :value="5" />
-          </el-select>
         </el-form-item>
         <el-form-item label="负责人">
           <el-input v-model="formData.leaderName" placeholder="请输入负责人姓名" />
@@ -167,41 +100,37 @@
       </el-form>
       <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
-          确定
-        </el-button>
+        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">确定</el-button>
       </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch, onMounted } from 'vue'
-import { getCommunityTree, addCommunity, updateCommunity, deleteCommunity } from '@/api/community'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ref, reactive, onMounted } from 'vue'
+import { getCommunityList, addCommunity, updateCommunity, deleteCommunity } from '@/api/community'
+import { ElMessage } from 'element-plus'
+import { Plus, Search, Refresh } from '@element-plus/icons-vue'
 
-const treeRef = ref()
 const formRef = ref()
-const filterText = ref('')
-const treeData = ref([])
-const currentNode = ref(null)
+const loading = ref(false)
+const total = ref(0)
+const tableData = ref([])
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const isEdit = ref(false)
 const submitLoading = ref(false)
 
-const statistics = reactive({
-  workerCount: 3,
-  elderlyCount: 86,
-  alertCount: 5
+const queryParams = reactive({
+  current: 1,
+  size: 10,
+  name: ''
 })
 
 const formData = reactive({
   id: undefined,
-  parentId: 0,
   name: '',
   code: '',
-  level: 4,
   leaderName: '',
   leaderPhone: '',
   address: '',
@@ -211,79 +140,15 @@ const formData = reactive({
 })
 
 const formRules = {
-  name: [{ required: true, message: '请输入名称', trigger: 'blur' }],
-  code: [{ required: true, message: '请输入编码', trigger: 'blur' }],
-  level: [{ required: true, message: '请选择层级', trigger: 'change' }]
-}
-
-const treeSelectData = computed(() => {
-  return [{ id: 0, name: '顶级节点', children: treeData.value }]
-})
-
-const levelNames = {
-  1: '省/市',
-  2: '区/县',
-  3: '街道',
-  4: '社区',
-  5: '网格'
-}
-
-const getLevelName = (level) => levelNames[level] || '未知'
-
-watch(filterText, (val) => {
-  treeRef.value?.filter(val)
-})
-
-const filterNode = (value, data) => {
-  if (!value) return true
-  return data.name.includes(value)
-}
-
-const fetchTreeData = async () => {
-  try {
-    const res = await getCommunityTree()
-    treeData.value = res.data
-  } catch (error) {
-    // 使用模拟数据
-    treeData.value = [
-      {
-        id: 1, name: '北京市', code: 'BJ', level: 1, status: 1,
-        children: [
-          {
-            id: 2, name: '海淀区', code: 'BJ-HD', level: 2, status: 1,
-            children: [
-              {
-                id: 3, name: '中关村街道', code: 'BJ-HD-ZGC', level: 3, status: 1,
-                children: [
-                  {
-                    id: 4, name: '科学院社区', code: 'BJ-HD-ZGC-KXY', level: 4, status: 1,
-                    leaderName: '张主任', leaderPhone: '13800138000',
-                    children: [
-                      { id: 5, name: '科学院网格1', code: 'BJ-HD-ZGC-KXY-01', level: 5, status: 1 },
-                      { id: 6, name: '科学院网格2', code: 'BJ-HD-ZGC-KXY-02', level: 5, status: 1 }
-                    ]
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  }
-}
-
-const handleNodeClick = (data) => {
-  currentNode.value = data
+  name: [{ required: true, message: '请输入网格名称', trigger: 'blur' }],
+  code: [{ required: true, message: '请输入编码', trigger: 'blur' }]
 }
 
 const resetForm = () => {
   Object.assign(formData, {
     id: undefined,
-    parentId: 0,
     name: '',
     code: '',
-    level: 4,
     leaderName: '',
     leaderPhone: '',
     address: '',
@@ -293,36 +158,48 @@ const resetForm = () => {
   })
 }
 
-const handleAddRoot = () => {
+const getList = async () => {
+  loading.value = true
+  try {
+    const res = await getCommunityList(queryParams)
+    tableData.value = res.data?.records || []
+    total.value = res.data?.total || 0
+  } catch (error) {
+    console.error('获取网格列表失败:', error)
+  } finally {
+    loading.value = false
+  }
+}
+
+const handleSearch = () => {
+  queryParams.current = 1
+  getList()
+}
+
+const handleReset = () => {
+  queryParams.name = ''
+  handleSearch()
+}
+
+const handleAdd = () => {
   resetForm()
-  formData.parentId = 0
-  formData.level = 1
   isEdit.value = false
-  dialogTitle.value = '新增社区'
+  dialogTitle.value = '新增网格'
   dialogVisible.value = true
 }
 
-const handleAdd = (parent) => {
+const handleEdit = (row) => {
   resetForm()
-  formData.parentId = parent.id
-  formData.level = parent.level + 1
-  isEdit.value = false
-  dialogTitle.value = '新增社区'
-  dialogVisible.value = true
-}
-
-const handleEdit = (data) => {
-  resetForm()
-  Object.assign(formData, data)
+  Object.assign(formData, row)
   isEdit.value = true
-  dialogTitle.value = '编辑社区'
+  dialogTitle.value = '编辑网格'
   dialogVisible.value = true
 }
 
 const handleSubmit = async () => {
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
-  
+
   submitLoading.value = true
   try {
     if (isEdit.value) {
@@ -333,7 +210,7 @@ const handleSubmit = async () => {
       ElMessage.success('新增成功')
     }
     dialogVisible.value = false
-    fetchTreeData()
+    getList()
   } catch (error) {
     console.error('操作失败:', error)
   } finally {
@@ -341,109 +218,33 @@ const handleSubmit = async () => {
   }
 }
 
-const handleDelete = async (data) => {
-  if (data.children && data.children.length > 0) {
-    ElMessage.warning('存在子节点，无法删除')
-    return
-  }
+const handleDelete = async (row) => {
   try {
-    await ElMessageBox.confirm('确定要删除该社区吗？', '提示', { type: 'warning' })
-    await deleteCommunity(data.id)
+    await deleteCommunity(row.id)
     ElMessage.success('删除成功')
-    currentNode.value = null
-    fetchTreeData()
-  } catch {
-    // 用户取消
+    getList()
+  } catch (error) {
+    console.error('删除失败:', error)
   }
 }
 
 onMounted(() => {
-  fetchTreeData()
+  getList()
 })
 </script>
 
 <style lang="scss" scoped>
-.community-manage {
-  .page-card {
-    background-color: #fff;
-    border-radius: 8px;
-    padding: 20px;
-    height: calc(100vh - 140px);
-    overflow-y: auto;
-    
-    h3 {
-      margin: 0 0 15px 0;
-      font-size: 16px;
-      color: #303133;
-    }
-  }
-  
-  .tree-card {
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 15px;
-      
-      h3 { margin: 0; }
-    }
-    
-    .filter-input {
-      margin-bottom: 15px;
-    }
-    
-    .tree-node {
-      flex: 1;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-right: 10px;
-      
-      .node-label {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-      }
-      
-      .node-actions {
-        display: none;
-      }
-      
-      &:hover .node-actions {
-        display: flex;
-      }
-    }
-  }
-  
-  .detail-card {
-    h4 {
-      margin: 20px 0 15px;
-      font-size: 15px;
-      color: #303133;
-    }
-    
-    .statistics {
-      margin-top: 20px;
-      
-      .stat-item {
-        text-align: center;
-        padding: 20px;
-        background-color: #f5f7fa;
-        border-radius: 8px;
-        
-        .stat-value {
-          font-size: 28px;
-          font-weight: bold;
-          color: #409EFF;
-        }
-        
-        .stat-label {
-          font-size: 14px;
-          color: #909399;
-          margin-top: 5px;
-        }
-      }
-    }
-  }
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.search-form {
+  margin-bottom: 16px;
+}
+
+.el-pagination {
+  margin-top: 20px;
 }
 </style>

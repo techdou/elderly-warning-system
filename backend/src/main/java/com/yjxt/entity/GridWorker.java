@@ -81,4 +81,10 @@ public class GridWorker extends BaseEntity {
      */
     @TableField(exist = false)
     private String communityName;
+    
+    /**
+     * 管辖老人数（统计）
+     */
+    @TableField(exist = false)
+    private Integer elderlyCount;
 }

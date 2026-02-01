@@ -1,11 +1,16 @@
 import request from '@/utils/request'
 
-// 获取社区树形结构
-export function getCommunityTree() {
+// 获取所有社区/网格列表（简化后的扁平列表）
+export function getAllCommunities() {
   return request({
     url: '/community/tree',
     method: 'get'
   })
+}
+
+// 获取社区树形结构（兼容旧代码，现返回扁平列表）
+export function getCommunityTree() {
+  return getAllCommunities()
 }
 
 // 获取社区列表

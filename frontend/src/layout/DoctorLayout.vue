@@ -20,11 +20,6 @@ import Header from './components/Header.vue'
 
 const menuList = [
   {
-    path: '/doctor/dashboard',
-    title: '首页',
-    icon: 'HomeFilled'
-  },
-  {
     path: '/doctor/patient',
     title: '患者列表',
     icon: 'User'

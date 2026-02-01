@@ -26,7 +26,7 @@ public class ConsultationController {
     
     /**
      * 获取问诊列表（分页）
-     * 医生端：待接诊(status=0)显示所有，进行中/已完成只显示自己接诊的
+     * 医生端：只显示系统分配给自己的问诊（自动分配机制）
      * 家属端：只显示自己发起的
      */
     @GetMapping("/list")
@@ -43,14 +43,8 @@ public class ConsultationController {
         
         // 根据角色自动设置查询条件
         if ("doctor".equals(role)) {
-            // 医生端：待接诊显示所有，进行中/已完成只显示自己的
-            if (status != null && status == 0) {
-                // 待接诊状态，不过滤doctorId，显示所有待接诊问诊
-                doctorId = null;
-            } else if (status != null && status > 0) {
-                // 进行中或已完成，只显示自己接诊的
-                doctorId = currentUserId;
-            }
+            // 医生端：只查看系统分配给自己的问诊（不再显示待接诊列表）
+            doctorId = currentUserId;
         } else if ("family".equals(role)) {
             // 家属端：只显示自己发起的
             familyId = currentUserId;

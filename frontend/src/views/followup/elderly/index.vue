@@ -16,14 +16,14 @@
           <el-input v-model="queryParams.name" placeholder="请输入姓名" clearable />
         </el-form-item>
         <el-form-item label="风险等级">
-          <el-select v-model="queryParams.riskLevel" placeholder="全部" clearable>
+          <el-select v-model="queryParams.riskLevel" placeholder="全部" clearable style="width: 140px">
             <el-option label="低风险" value="low" />
             <el-option label="中风险" value="medium" />
             <el-option label="高风险" value="high" />
           </el-select>
         </el-form-item>
         <el-form-item label="慢性病">
-          <el-select v-model="queryParams.diseaseType" placeholder="全部" clearable>
+          <el-select v-model="queryParams.diseaseType" placeholder="全部" clearable style="width: 140px">
             <el-option label="高血压" value="hypertension" />
             <el-option label="糖尿病" value="diabetes" />
             <el-option label="冠心病" value="coronary" />
@@ -440,5 +440,9 @@ onMounted(() => {
 .disease-tag {
   margin-right: 4px;
   margin-bottom: 4px;
+}
+
+.el-pagination {
+  margin-top: 20px;
 }
 </style>

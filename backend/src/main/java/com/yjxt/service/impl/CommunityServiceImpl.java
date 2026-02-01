@@ -10,10 +10,7 @@ import com.yjxt.service.CommunityService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * 社区服务实现
@@ -25,39 +22,22 @@ public class CommunityServiceImpl implements CommunityService {
     private final GridCommunityMapper communityMapper;
     private final GridWorkerMapper workerMapper;
     
-    // ========== 社区相关 ==========
+    // ========== 网格相关 ==========
     
     @Override
-    public List<GridCommunity> getCommunityTree() {
-        // 获取所有社区
+    public List<GridCommunity> getAllCommunities() {
         LambdaQueryWrapper<GridCommunity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(GridCommunity::getStatus, 1)
+               .eq(GridCommunity::getDeleted, 0)
                .orderByAsc(GridCommunity::getSortOrder);
-        List<GridCommunity> allCommunities = communityMapper.selectList(wrapper);
-        
-        // 构建树形结构
-        return buildTree(allCommunities);
-    }
-    
-    private List<GridCommunity> buildTree(List<GridCommunity> communities) {
-        Map<Long, List<GridCommunity>> groupByParent = communities.stream()
-                .collect(Collectors.groupingBy(GridCommunity::getParentId));
-        
-        // 设置每个节点的子节点
-        communities.forEach(community -> {
-            List<GridCommunity> children = groupByParent.get(community.getId());
-            community.setChildren(children != null ? children : new ArrayList<>());
-        });
-        
-        // 返回根节点列表
-        return groupByParent.getOrDefault(0L, new ArrayList<>());
+        return communityMapper.selectList(wrapper);
     }
     
     @Override
-    public Page<GridCommunity> getCommunityPage(Page<GridCommunity> page, String name, Integer level) {
+    public Page<GridCommunity> getCommunityPage(Page<GridCommunity> page, String name) {
         LambdaQueryWrapper<GridCommunity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.like(name != null, GridCommunity::getName, name)
-               .eq(level != null, GridCommunity::getLevel, level)
+        wrapper.like(name != null && !name.isEmpty(), GridCommunity::getName, name)
+               .eq(GridCommunity::getDeleted, 0)
                .orderByAsc(GridCommunity::getSortOrder);
         return communityMapper.selectPage(page, wrapper);
     }
@@ -69,16 +49,6 @@ public class CommunityServiceImpl implements CommunityService {
     
     @Override
     public void addCommunity(GridCommunity community) {
-        // 设置层级
-        if (community.getParentId() != null && community.getParentId() > 0) {
-            GridCommunity parent = communityMapper.selectById(community.getParentId());
-            if (parent != null) {
-                community.setLevel(parent.getLevel() + 1);
-            }
-        } else {
-            community.setParentId(0L);
-            community.setLevel(1);
-        }
         if (community.getStatus() == null) {
             community.setStatus(1);
         }
@@ -92,10 +62,13 @@ public class CommunityServiceImpl implements CommunityService {
     
     @Override
     public void deleteCommunity(Long id) {
-        // 检查是否有子社区
-        List<GridCommunity> children = communityMapper.selectByParentId(id);
-        if (children != null && !children.isEmpty()) {
-            throw new RuntimeException("存在子社区，无法删除");
+        // 检查是否有网格员
+        LambdaQueryWrapper<GridWorker> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(GridWorker::getCommunityId, id)
+               .eq(GridWorker::getDeleted, 0);
+        Long count = workerMapper.selectCount(wrapper);
+        if (count > 0) {
+            throw new RuntimeException("该网格下有网格员，无法删除");
         }
         communityMapper.deleteById(id);
     }
@@ -107,6 +80,7 @@ public class CommunityServiceImpl implements CommunityService {
         LambdaQueryWrapper<GridWorker> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(communityId != null, GridWorker::getCommunityId, communityId)
                .eq(status != null, GridWorker::getStatus, status)
+               .eq(GridWorker::getDeleted, 0)
                .orderByDesc(GridWorker::getCreateTime);
         return workerMapper.selectPage(page, wrapper);
     }

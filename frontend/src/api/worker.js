@@ -50,3 +50,20 @@ export function getWorkerElderly(id) {
     method: 'get'
   })
 }
+
+// 获取可分配的老人列表
+export function getAssignableElderly(id) {
+  return request({
+    url: `/worker/${id}/assignable-elderly`,
+    method: 'get'
+  })
+}
+
+// 分配老人给网格员
+export function assignElderly(id, elderlyIds) {
+  return request({
+    url: `/worker/${id}/assign-elderly`,
+    method: 'post',
+    data: { elderlyIds }
+  })
+}

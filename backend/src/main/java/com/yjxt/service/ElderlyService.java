@@ -50,6 +50,16 @@ public interface ElderlyService {
     Page<ElderlyInfo> getElderlyByGridWorker(Page<ElderlyInfo> page, Long userId);
     
     /**
+     * 根据社区获取老年人分页列表（网格员用）
+     */
+    Page<ElderlyInfo> getElderlyPageByCommunity(Page<ElderlyInfo> page, Long communityId, String name);
+    
+    /**
+     * 根据多个社区获取老年人分页列表（医生用）
+     */
+    Page<ElderlyInfo> getElderlyPageByCommunities(Page<ElderlyInfo> page, String name, List<Long> communityIds, Integer status);
+    
+    /**
      * 根据用户ID获取网格员ID
      */
     Long getGridWorkerIdByUserId(Long userId);

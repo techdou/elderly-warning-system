@@ -11,35 +11,35 @@ import java.util.List;
  */
 public interface CommunityService {
     
-    // ========== 社区相关 ==========
+    // ========== 网格相关 ==========
     
     /**
-     * 获取社区树形结构
+     * 获取所有网格列表（用于下拉选择）
      */
-    List<GridCommunity> getCommunityTree();
+    List<GridCommunity> getAllCommunities();
     
     /**
-     * 获取社区分页列表
+     * 获取网格分页列表
      */
-    Page<GridCommunity> getCommunityPage(Page<GridCommunity> page, String name, Integer level);
+    Page<GridCommunity> getCommunityPage(Page<GridCommunity> page, String name);
     
     /**
-     * 获取社区详情
+     * 获取网格详情
      */
     GridCommunity getCommunityById(Long id);
     
     /**
-     * 新增社区
+     * 新增网格
      */
     void addCommunity(GridCommunity community);
     
     /**
-     * 修改社区
+     * 修改网格
      */
     void updateCommunity(GridCommunity community);
     
     /**
-     * 删除社区
+     * 删除网格
      */
     void deleteCommunity(Long id);
     
@@ -76,7 +76,7 @@ public interface CommunityService {
     GridWorker getWorkerByUserId(Long userId);
     
     /**
-     * 分配网格员到社区
+     * 分配网格员到网格
      */
     void assignWorkerToCommunity(Long workerId, Long communityId);
 }

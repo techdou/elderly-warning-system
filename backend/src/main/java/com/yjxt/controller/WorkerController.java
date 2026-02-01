@@ -18,6 +18,7 @@ import java.time.LocalTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 网格员管理控制器
@@ -33,6 +34,8 @@ public class WorkerController {
     private final FollowupRecordMapper followupRecordMapper;
     private final AlertEventMapper alertEventMapper;
     private final HomeServiceMapper homeServiceMapper;
+    private final SysUserMapper sysUserMapper;
+    private final GridCommunityMapper gridCommunityMapper;
     
     /**
      * 获取网格员列表（分页）
@@ -50,6 +53,51 @@ public class WorkerController {
                .eq(status != null, GridWorker::getStatus, status)
                .orderByDesc(GridWorker::getCreateTime);
         Page<GridWorker> result = gridWorkerMapper.selectPage(page, wrapper);
+        
+        // 填充关联信息
+        List<GridWorker> records = result.getRecords();
+        if (!records.isEmpty()) {
+            // 获取所有用户ID和社区ID
+            List<Long> userIds = records.stream().map(GridWorker::getUserId).distinct().collect(Collectors.toList());
+            List<Long> communityIds = records.stream().map(GridWorker::getCommunityId).filter(id -> id != null).distinct().collect(Collectors.toList());
+            
+            // 查询用户信息
+            Map<Long, SysUser> userMap = new HashMap<>();
+            if (!userIds.isEmpty()) {
+                List<SysUser> users = sysUserMapper.selectBatchIds(userIds);
+                userMap = users.stream().collect(Collectors.toMap(SysUser::getId, u -> u));
+            }
+            
+            // 查询社区信息
+            Map<Long, GridCommunity> communityMap = new HashMap<>();
+            if (!communityIds.isEmpty()) {
+                List<GridCommunity> communities = gridCommunityMapper.selectBatchIds(communityIds);
+                communityMap = communities.stream().collect(Collectors.toMap(GridCommunity::getId, c -> c));
+            }
+            
+            // 填充到记录
+            for (GridWorker worker : records) {
+                SysUser user = userMap.get(worker.getUserId());
+                if (user != null) {
+                    worker.setRealName(user.getRealName());
+                    worker.setPhone(user.getPhone());
+                    worker.setUsername(user.getUsername());
+                }
+                GridCommunity community = communityMap.get(worker.getCommunityId());
+                if (community != null) {
+                    worker.setCommunityName(community.getName());
+                }
+                // 统计管辖老人数（通过 grid_worker_id 或 create_by 关联）
+                LambdaQueryWrapper<ElderlyInfo> elderlyWrapper = new LambdaQueryWrapper<>();
+                elderlyWrapper.and(w -> w.eq(ElderlyInfo::getGridWorkerId, worker.getId())
+                                         .or()
+                                         .eq(ElderlyInfo::getCreateBy, worker.getUserId()))
+                              .eq(ElderlyInfo::getDeleted, 0);
+                Long count = elderlyInfoMapper.selectCount(elderlyWrapper);
+                worker.setElderlyCount(count.intValue());
+            }
+        }
+        
         return Result.success(PageResult.of(result));
     }
     
@@ -107,10 +155,13 @@ public class WorkerController {
             return Result.error("网格员不存在");
         }
         
-        // 查询该网格员负责的老年人
+        // 查询该网格员负责的老年人（通过 grid_worker_id 或 create_by 关联）
         LambdaQueryWrapper<ElderlyInfo> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(ElderlyInfo::getGridWorkerId, worker.getUserId())
+        wrapper.and(w -> w.eq(ElderlyInfo::getGridWorkerId, worker.getId())
+                          .or()
+                          .eq(ElderlyInfo::getCreateBy, worker.getUserId()))
                .eq(ElderlyInfo::getStatus, 1) // 在管状态
+               .eq(ElderlyInfo::getDeleted, 0)
                .orderByDesc(ElderlyInfo::getCreateTime);
         List<ElderlyInfo> elderlyList = elderlyInfoMapper.selectList(wrapper);
         return Result.success(elderlyList);
@@ -132,9 +183,11 @@ public class WorkerController {
         Long workerId = worker.getUserId();
         Map<String, Object> stats = new HashMap<>();
         
-        // 负责的老年人数量
+        // 负责的老年人数量（通过 grid_worker_id 或 create_by 关联）
         LambdaQueryWrapper<ElderlyInfo> elderlyWrapper = new LambdaQueryWrapper<>();
-        elderlyWrapper.eq(ElderlyInfo::getGridWorkerId, id)
+        elderlyWrapper.and(w -> w.eq(ElderlyInfo::getGridWorkerId, id)
+                                 .or()
+                                 .eq(ElderlyInfo::getCreateBy, workerId))
                       .eq(ElderlyInfo::getDeleted, 0);
         Long elderlyCount = elderlyInfoMapper.selectCount(elderlyWrapper);
         stats.put("elderlyCount", elderlyCount);
@@ -188,5 +241,64 @@ public class WorkerController {
         stats.put("pendingAlertCount", alertCount);
         
         return Result.success(stats);
+    }
+    
+    /**
+     * 获取可分配的老人列表（未分配网格员的老人 + 当前网格员负责的老人）
+     */
+    @GetMapping("/{id}/assignable-elderly")
+    @PreAuthorize("hasRole('admin')")
+    public Result<Map<String, Object>> getAssignableElderly(@PathVariable Long id) {
+        // 获取未分配网格员的老人
+        LambdaQueryWrapper<ElderlyInfo> unassignedWrapper = new LambdaQueryWrapper<>();
+        unassignedWrapper.isNull(ElderlyInfo::getGridWorkerId)
+                         .eq(ElderlyInfo::getDeleted, 0)
+                         .eq(ElderlyInfo::getStatus, 1);
+        List<ElderlyInfo> unassignedList = elderlyInfoMapper.selectList(unassignedWrapper);
+        
+        // 获取当前网格员已分配的老人
+        LambdaQueryWrapper<ElderlyInfo> assignedWrapper = new LambdaQueryWrapper<>();
+        assignedWrapper.eq(ElderlyInfo::getGridWorkerId, id)
+                       .eq(ElderlyInfo::getDeleted, 0);
+        List<ElderlyInfo> assignedList = elderlyInfoMapper.selectList(assignedWrapper);
+        List<Long> assignedIds = assignedList.stream().map(ElderlyInfo::getId).toList();
+        
+        Map<String, Object> result = new HashMap<>();
+        result.put("elderlyList", unassignedList);
+        result.put("assignedList", assignedList);
+        result.put("assignedIds", assignedIds);
+        
+        return Result.success(result);
+    }
+    
+    /**
+     * 分配老人给网格员
+     */
+    @PostMapping("/{id}/assign-elderly")
+    @PreAuthorize("hasRole('admin')")
+    public Result<Void> assignElderly(@PathVariable Long id, @RequestBody Map<String, List<Long>> params) {
+        List<Long> elderlyIds = params.get("elderlyIds");
+        
+        // 先取消原来分配给该网格员的老人
+        LambdaQueryWrapper<ElderlyInfo> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ElderlyInfo::getGridWorkerId, id);
+        List<ElderlyInfo> oldList = elderlyInfoMapper.selectList(wrapper);
+        for (ElderlyInfo elderly : oldList) {
+            elderly.setGridWorkerId(null);
+            elderlyInfoMapper.updateById(elderly);
+        }
+        
+        // 分配新的老人
+        if (elderlyIds != null && !elderlyIds.isEmpty()) {
+            for (Long elderlyId : elderlyIds) {
+                ElderlyInfo elderly = elderlyInfoMapper.selectById(elderlyId);
+                if (elderly != null) {
+                    elderly.setGridWorkerId(id);
+                    elderlyInfoMapper.updateById(elderly);
+                }
+            }
+        }
+        
+        return Result.success("分配成功", null);
     }
 }

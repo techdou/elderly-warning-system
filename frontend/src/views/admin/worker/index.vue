@@ -16,16 +16,12 @@
           <el-input v-model="queryParams.name" placeholder="请输入姓名" clearable />
         </el-form-item>
         <el-form-item label="所属网格">
-          <el-cascader
-            v-model="queryParams.gridId"
-            :options="gridOptions"
-            :props="{ checkStrictly: true, value: 'id', label: 'name' }"
-            placeholder="请选择"
-            clearable
-          />
+          <el-select v-model="queryParams.communityId" placeholder="请选择" clearable style="width: 200px;">
+            <el-option v-for="item in communityList" :key="item.id" :label="item.name" :value="item.id" />
+          </el-select>
         </el-form-item>
         <el-form-item label="状态">
-          <el-select v-model="queryParams.status" placeholder="全部" clearable>
+          <el-select v-model="queryParams.status" placeholder="全部" clearable style="width: 120px;">
             <el-option label="在职" :value="1" />
             <el-option label="离职" :value="0" />
           </el-select>
@@ -38,11 +34,11 @@
 
       <!-- 列表 -->
       <el-table :data="workerList" v-loading="loading" border>
-        <el-table-column prop="name" label="姓名" width="100" />
+        <el-table-column prop="realName" label="姓名" width="100" />
         <el-table-column prop="phone" label="联系电话" width="120" />
-        <el-table-column prop="gridName" label="负责网格" min-width="150" />
+        <el-table-column prop="communityName" label="负责网格" min-width="150" />
         <el-table-column prop="elderlyCount" label="管辖老人数" width="100" />
-        <el-table-column prop="joinDate" label="入职日期" width="110" />
+        <el-table-column prop="entryDate" label="入职日期" width="110" />
         <el-table-column prop="status" label="状态" width="80">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'info'">{{ row.status === 1 ? '在职' : '离职' }}</el-tag>
@@ -71,27 +67,23 @@
     <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="关联用户" prop="userId">
-          <el-select v-model="form.userId" placeholder="请选择用户账号" filterable>
+          <el-select v-model="form.userId" placeholder="请选择用户账号" filterable @change="handleUserChange">
             <el-option v-for="u in userList" :key="u.id" :label="`${u.username} - ${u.name}`" :value="u.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label="姓名" prop="name">
-          <el-input v-model="form.name" placeholder="请输入姓名" />
+        <el-form-item label="姓名">
+          <el-input v-model="form.realName" disabled placeholder="选择用户后自动填充" />
         </el-form-item>
-        <el-form-item label="联系电话" prop="phone">
-          <el-input v-model="form.phone" placeholder="请输入联系电话" />
+        <el-form-item label="联系电话">
+          <el-input v-model="form.phone" disabled placeholder="选择用户后自动填充" />
         </el-form-item>
-        <el-form-item label="负责网格" prop="gridId">
-          <el-cascader
-            v-model="form.gridId"
-            :options="gridOptions"
-            :props="{ checkStrictly: true, value: 'id', label: 'name' }"
-            placeholder="请选择网格"
-            style="width: 100%;"
-          />
+        <el-form-item label="负责网格" prop="communityId">
+          <el-select v-model="form.communityId" placeholder="请选择网格" style="width: 100%;">
+            <el-option v-for="item in communityList" :key="item.id" :label="item.name" :value="item.id" />
+          </el-select>
         </el-form-item>
-        <el-form-item label="入职日期" prop="joinDate">
-          <el-date-picker v-model="form.joinDate" type="date" placeholder="选择日期" value-format="YYYY-MM-DD" />
+        <el-form-item label="入职日期" prop="entryDate">
+          <el-date-picker v-model="form.entryDate" type="date" placeholder="选择日期" value-format="YYYY-MM-DD" />
         </el-form-item>
         <el-form-item label="状态">
           <el-radio-group v-model="form.status">
@@ -147,21 +139,21 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import { getWorkerList, addWorker, updateWorker, deleteWorker, getWorkerElderly } from '@/api/worker'
-import { getCommunityTree } from '@/api/community'
+import { getAllCommunities } from '@/api/community'
 import { getUserList } from '@/api/user'
 
 const queryParams = reactive({
   pageNum: 1,
   pageSize: 10,
   name: '',
-  gridId: [],
+  communityId: null,
   status: null
 })
 
 const loading = ref(false)
 const total = ref(0)
 const workerList = ref([])
-const gridOptions = ref([])
+const communityList = ref([])
 const userList = ref([])
 
 const dialogVisible = ref(false)
@@ -170,29 +162,23 @@ const formRef = ref()
 const form = reactive({
   id: null,
   userId: null,
-  name: '',
+  realName: '',
   phone: '',
-  gridId: [],
-  joinDate: '',
+  communityId: null,
+  entryDate: '',
   status: 1
 })
 
 const rules = {
   userId: [{ required: true, message: '请选择关联用户', trigger: 'change' }],
-  name: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
-  phone: [{ required: true, message: '请输入联系电话', trigger: 'blur' }],
-  gridId: [{ required: true, message: '请选择负责网格', trigger: 'change' }],
-  joinDate: [{ required: true, message: '请选择入职日期', trigger: 'change' }]
+  communityId: [{ required: true, message: '请选择负责网格', trigger: 'change' }],
+  entryDate: [{ required: true, message: '请选择入职日期', trigger: 'change' }]
 }
 
 const getList = async () => {
   loading.value = true
   try {
-    const params = {
-      ...queryParams,
-      gridId: queryParams.gridId?.length ? queryParams.gridId[queryParams.gridId.length - 1] : null
-    }
-    const res = await getWorkerList(params)
+    const res = await getWorkerList(queryParams)
     workerList.value = res.data?.list || res.data?.records || []
     total.value = res.data?.total || 0
   } catch (error) {
@@ -203,10 +189,10 @@ const getList = async () => {
   }
 }
 
-const fetchGridOptions = async () => {
+const fetchCommunityList = async () => {
   try {
-    const res = await getCommunityTree()
-    gridOptions.value = res.data || []
+    const res = await getAllCommunities()
+    communityList.value = res.data || []
   } catch (error) {
     console.error('获取网格列表失败:', error)
   }
@@ -218,7 +204,8 @@ const fetchUserList = async () => {
     userList.value = (res.data?.records || []).map(u => ({
       id: u.id,
       username: u.username,
-      name: u.realName || u.name
+      name: u.realName || u.name,
+      phone: u.phone
     }))
   } catch (error) {
     console.error('获取用户列表失败:', error)
@@ -232,7 +219,7 @@ const handleSearch = () => {
 
 const handleReset = () => {
   queryParams.name = ''
-  queryParams.gridId = []
+  queryParams.communityId = null
   queryParams.status = null
   handleSearch()
 }
@@ -240,10 +227,10 @@ const handleReset = () => {
 const resetForm = () => {
   form.id = null
   form.userId = null
-  form.name = ''
+  form.realName = ''
   form.phone = ''
-  form.gridId = []
-  form.joinDate = ''
+  form.communityId = null
+  form.entryDate = ''
   form.status = 1
 }
 
@@ -252,9 +239,23 @@ const handleAdd = () => {
   dialogVisible.value = true
 }
 
+const handleUserChange = (userId) => {
+  const user = userList.value.find(u => u.id === userId)
+  if (user) {
+    form.realName = user.name
+    form.phone = user.phone || ''
+  }
+}
+
 const handleEdit = (row) => {
   resetForm()
-  Object.assign(form, row)
+  form.id = row.id
+  form.userId = row.userId
+  form.realName = row.realName
+  form.phone = row.phone
+  form.communityId = row.communityId
+  form.entryDate = row.entryDate
+  form.status = row.status
   dialogVisible.value = true
 }
 
@@ -262,8 +263,10 @@ const handleSubmit = async () => {
   await formRef.value.validate()
   try {
     const submitData = {
-      ...form,
-      gridId: form.gridId?.length ? form.gridId[form.gridId.length - 1] : null
+      userId: form.userId,
+      communityId: form.communityId,
+      entryDate: form.entryDate,
+      status: form.status
     }
     if (form.id) {
       await updateWorker(form.id, submitData)
@@ -316,7 +319,7 @@ const handleDelete = async (row) => {
 
 onMounted(() => {
   getList()
-  fetchGridOptions()
+  fetchCommunityList()
   fetchUserList()
 })
 </script>
@@ -330,5 +333,9 @@ onMounted(() => {
 
 .search-form {
   margin-bottom: 16px;
+}
+
+.el-pagination {
+  margin-top: 16px;
 }
 </style>

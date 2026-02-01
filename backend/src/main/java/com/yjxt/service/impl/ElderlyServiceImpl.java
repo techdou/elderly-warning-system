@@ -5,10 +5,12 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yjxt.entity.ElderlyChronicDisease;
 import com.yjxt.entity.ElderlyInfo;
 import com.yjxt.entity.FamilyBinding;
+import com.yjxt.entity.GridCommunity;
 import com.yjxt.entity.GridWorker;
 import com.yjxt.mapper.ElderlyChronicDiseaseMapper;
 import com.yjxt.mapper.ElderlyInfoMapper;
 import com.yjxt.mapper.FamilyBindingMapper;
+import com.yjxt.mapper.GridCommunityMapper;
 import com.yjxt.mapper.GridWorkerMapper;
 import com.yjxt.service.ElderlyService;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +32,7 @@ public class ElderlyServiceImpl implements ElderlyService {
     private final FamilyBindingMapper familyBindingMapper;
     private final ElderlyChronicDiseaseMapper elderlyChronicDiseaseMapper;
     private final GridWorkerMapper gridWorkerMapper;
+    private final GridCommunityMapper gridCommunityMapper;
     
     // ========== 老年人档案相关 ==========
     
@@ -41,7 +44,10 @@ public class ElderlyServiceImpl implements ElderlyService {
                .eq(gridWorkerId != null, ElderlyInfo::getGridWorkerId, gridWorkerId)
                .eq(status != null, ElderlyInfo::getStatus, status)
                .orderByDesc(ElderlyInfo::getCreateTime);
-        return elderlyInfoMapper.selectPage(page, wrapper);
+        Page<ElderlyInfo> result = elderlyInfoMapper.selectPage(page, wrapper);
+        // 填充社区名称
+        fillCommunityNames(result.getRecords());
+        return result;
     }
     
     @Override
@@ -103,6 +109,46 @@ public class ElderlyServiceImpl implements ElderlyService {
         wrapper.eq(ElderlyInfo::getStatus, 1)
                .orderByDesc(ElderlyInfo::getCreateTime);
         return elderlyInfoMapper.selectPage(page, wrapper);
+    }
+    
+    @Override
+    public Page<ElderlyInfo> getElderlyPageByCommunity(Page<ElderlyInfo> page, Long communityId, String name) {
+        LambdaQueryWrapper<ElderlyInfo> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ElderlyInfo::getCommunityId, communityId)
+               .like(name != null && !name.isEmpty(), ElderlyInfo::getName, name)
+               .eq(ElderlyInfo::getStatus, 1)
+               .orderByDesc(ElderlyInfo::getCreateTime);
+        return elderlyInfoMapper.selectPage(page, wrapper);
+    }
+    
+    @Override
+    public Page<ElderlyInfo> getElderlyPageByCommunities(Page<ElderlyInfo> page, String name, List<Long> communityIds, Integer status) {
+        LambdaQueryWrapper<ElderlyInfo> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(ElderlyInfo::getCommunityId, communityIds)
+               .like(name != null && !name.isEmpty(), ElderlyInfo::getName, name)
+               .eq(status != null, ElderlyInfo::getStatus, status)
+               .orderByDesc(ElderlyInfo::getCreateTime);
+        Page<ElderlyInfo> result = elderlyInfoMapper.selectPage(page, wrapper);
+        // 填充社区名称
+        fillCommunityNames(result.getRecords());
+        return result;
+    }
+    
+    /**
+     * 填充社区名称
+     */
+    private void fillCommunityNames(List<ElderlyInfo> list) {
+        if (list == null || list.isEmpty()) {
+            return;
+        }
+        for (ElderlyInfo elderly : list) {
+            if (elderly.getCommunityId() != null) {
+                GridCommunity community = gridCommunityMapper.selectById(elderly.getCommunityId());
+                if (community != null) {
+                    elderly.setCommunityName(community.getName());
+                }
+            }
+        }
     }
     
     /**

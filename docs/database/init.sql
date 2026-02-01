@@ -779,6 +779,10 @@ INSERT INTO `grid_community` (`parent_id`, `name`, `code`, `level`, `sort_order`
 (4, '科学院社区网格1', 'BJ-HD-ZGC-KXY-01', 5, 1),
 (4, '科学院社区网格2', 'BJ-HD-ZGC-KXY-02', 5, 2);
 
+-- 初始化社区医生关联（将李医生分配到科学院社区）
+INSERT INTO `community_doctor` (`community_id`, `doctor_user_id`, `is_primary`, `specialty`, `service_start_date`, `status`) VALUES
+(4, 2, 1, '慢性病管理', '2024-01-01', 1);
+
 -- 初始化慢性病类型（树形结构示例）
 INSERT INTO `disease_type` (`parent_id`, `name`, `code`, `level`, `sort_order`) VALUES
 (0, '心血管系统疾病', 'CVD', 1, 1),
@@ -1003,6 +1007,54 @@ CREATE TABLE IF NOT EXISTS `ai_model_stats` (
     UNIQUE KEY `uk_date_type` (`stat_date`, `assessment_type`),
     KEY `idx_stat_date` (`stat_date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='AI模型统计表';
+
+-- =====================================================
+-- 36. 家属沟通消息表 (contact_message)
+-- =====================================================
+CREATE TABLE IF NOT EXISTS `contact_message` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    `elderly_id` BIGINT NOT NULL COMMENT '老年人ID（用于关联家属和随访人员）',
+    `sender_id` BIGINT NOT NULL COMMENT '发送人ID',
+    `sender_type` TINYINT NOT NULL COMMENT '发送人类型（1-家属，2-随访人员）',
+    `receiver_id` BIGINT NOT NULL COMMENT '接收人ID',
+    `receiver_type` TINYINT NOT NULL COMMENT '接收人类型（1-家属，2-随访人员）',
+    `content` TEXT NOT NULL COMMENT '消息内容',
+    `message_type` TINYINT DEFAULT 1 COMMENT '消息类型（1-文字，2-图片）',
+    `is_read` TINYINT DEFAULT 0 COMMENT '是否已读（0-未读，1-已读）',
+    `send_time` DATETIME NOT NULL COMMENT '发送时间',
+    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `deleted` TINYINT DEFAULT 0 COMMENT '删除标志',
+    PRIMARY KEY (`id`),
+    KEY `idx_elderly_id` (`elderly_id`),
+    KEY `idx_sender_id` (`sender_id`),
+    KEY `idx_receiver_id` (`receiver_id`),
+    KEY `idx_send_time` (`send_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='家属沟通消息表';
+
+-- =====================================================
+-- 37. 社区医生关联表 (community_doctor)
+-- 说明：建立社区与签约医生的关联关系，用于问诊自动分配
+-- =====================================================
+CREATE TABLE IF NOT EXISTS `community_doctor` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    `community_id` BIGINT NOT NULL COMMENT '社区ID（关联grid_community）',
+    `doctor_user_id` BIGINT NOT NULL COMMENT '医生用户ID（关联sys_user）',
+    `is_primary` TINYINT DEFAULT 0 COMMENT '是否主责医生（0-否，1-是）',
+    `specialty` VARCHAR(100) COMMENT '擅长领域',
+    `service_start_date` DATE COMMENT '服务开始日期',
+    `status` TINYINT DEFAULT 1 COMMENT '状态（0-停止服务，1-服务中）',
+    `remark` VARCHAR(500) COMMENT '备注',
+    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `create_by` BIGINT COMMENT '创建人ID',
+    `update_by` BIGINT COMMENT '更新人ID',
+    `deleted` TINYINT DEFAULT 0 COMMENT '删除标志',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_community_doctor` (`community_id`, `doctor_user_id`),
+    KEY `idx_community_id` (`community_id`),
+    KEY `idx_doctor_user_id` (`doctor_user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='社区医生关联表';
 
 -- =====================================================
 -- 初始化 AI 模型配置数据
