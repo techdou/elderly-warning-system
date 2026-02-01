@@ -94,11 +94,11 @@ const loginForm = reactive({
 
 const loginRules = {
   username: [
-    { required: true, message: '请输入用户名', trigger: 'blur' }
+    { required: true, message: '请输入用户名', trigger: ['blur', 'change'] }
   ],
   password: [
-    { required: true, message: '请输入密码', trigger: 'blur' },
-    { min: 6, message: '密码长度不能少于6位', trigger: 'blur' }
+    { required: true, message: '请输入密码', trigger: ['blur', 'change'] },
+    { min: 6, message: '密码长度不能少于6位', trigger: ['blur', 'change'] }
   ],
   role: [
     { required: true, message: '请选择登录角色', trigger: 'change' }
@@ -106,8 +106,13 @@ const loginRules = {
 }
 
 const handleLogin = async () => {
-  const valid = await loginFormRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!loginFormRef.value) return
+  
+  try {
+    await loginFormRef.value.validate()
+  } catch {
+    return
+  }
   
   loading.value = true
   try {
