@@ -16,7 +16,7 @@
           <el-input v-model="queryParams.elderlyName" placeholder="请输入" clearable />
         </el-form-item>
         <el-form-item label="服务类型">
-          <el-select v-model="queryParams.serviceType" placeholder="全部" clearable>
+          <el-select v-model="queryParams.serviceType" placeholder="全部" clearable style="width: 120px">
             <el-option label="健康检查" :value="1" />
             <el-option label="用药指导" :value="2" />
             <el-option label="康复训练" :value="3" />
@@ -26,7 +26,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="服务状态">
-          <el-select v-model="queryParams.status" placeholder="全部" clearable>
+          <el-select v-model="queryParams.status" placeholder="全部" clearable style="width: 120px">
             <el-option label="待服务" :value="0" />
             <el-option label="进行中" :value="1" />
             <el-option label="已完成" :value="2" />

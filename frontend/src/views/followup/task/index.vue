@@ -4,7 +4,7 @@
       <!-- 筛选 -->
       <el-form :model="queryParams" inline class="search-form">
         <el-form-item label="任务类型">
-          <el-select v-model="queryParams.taskType" placeholder="全部" clearable>
+          <el-select v-model="queryParams.taskType" placeholder="全部" clearable style="width: 120px">
             <el-option label="定期随访" :value="1" />
             <el-option label="异常随访" :value="2" />
             <el-option label="用药随访" :value="3" />
@@ -12,7 +12,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="状态">
-          <el-select v-model="queryParams.status" placeholder="全部" clearable>
+          <el-select v-model="queryParams.status" placeholder="全部" clearable style="width: 120px">
             <el-option label="待执行" :value="0" />
             <el-option label="执行中" :value="1" />
             <el-option label="已完成" :value="2" />

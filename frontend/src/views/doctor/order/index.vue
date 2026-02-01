@@ -13,14 +13,14 @@
       <!-- 搜索 -->
       <el-form :inline="true" :model="queryParams" class="search-form">
         <el-form-item label="医嘱类型">
-          <el-select v-model="queryParams.orderType" placeholder="全部" clearable>
+          <el-select v-model="queryParams.orderType" placeholder="全部" clearable style="width: 120px">
             <el-option label="长期医嘱" :value="1" />
             <el-option label="临时医嘱" :value="2" />
             <el-option label="出院医嘱" :value="3" />
           </el-select>
         </el-form-item>
         <el-form-item label="状态">
-          <el-select v-model="queryParams.status" placeholder="全部" clearable>
+          <el-select v-model="queryParams.status" placeholder="全部" clearable style="width: 120px">
             <el-option label="已开立" :value="0" />
             <el-option label="执行中" :value="1" />
             <el-option label="已停止" :value="2" />

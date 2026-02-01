@@ -445,6 +445,9 @@ const handleAssess = async () => {
       suggestions: riskResult.suggestions || ['继续保持良好的生活习惯'],
       mlDetails: mlDetails
     }
+    
+    // 同步更新左侧显示的当前风险
+    selectedElderly.value.riskLevel = assessResult.value.riskLevel
 
     // 处理趋势分析结果
     const [bpTrend, bsTrend, hrTrend] = trendResponses

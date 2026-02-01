@@ -10,7 +10,7 @@
           <el-input v-model="queryParams.realName" placeholder="请输入姓名" clearable />
         </el-form-item>
         <el-form-item label="角色">
-          <el-select v-model="queryParams.roleCode" placeholder="请选择角色" clearable>
+          <el-select v-model="queryParams.roleCode" placeholder="请选择角色" clearable style="width: 140px">
             <el-option label="家属" value="family" />
             <el-option label="随访人员" value="followup" />
             <el-option label="医生" value="doctor" />
@@ -18,7 +18,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="状态">
-          <el-select v-model="queryParams.status" placeholder="请选择状态" clearable>
+          <el-select v-model="queryParams.status" placeholder="请选择状态" clearable style="width: 140px">
             <el-option label="启用" :value="1" />
             <el-option label="禁用" :value="0" />
           </el-select>
@@ -155,7 +155,10 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { getUserList, addUser, updateUser, deleteUser, updateUserStatus, resetPassword } from '@/api/user'
+import { useUserStore } from '@/store/user'
 import { ElMessage, ElMessageBox } from 'element-plus'
+
+const userStore = useUserStore()
 
 const loading = ref(false)
 const submitLoading = ref(false)
@@ -194,8 +197,7 @@ const formRules = {
   ],
   realName: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
   phone: [
-    { required: true, message: '请输入手机号', trigger: 'blur' },
-    { pattern: /^1[3-9]\d{9}$/, message: '手机号格式不正确', trigger: 'blur' }
+    { required: true, message: '请输入手机号', trigger: 'blur' }
   ],
   password: [
     { required: true, message: '请输入密码', trigger: 'blur' },
@@ -218,8 +220,10 @@ const fetchData = async () => {
   loading.value = true
   try {
     const res = await getUserList(queryParams)
-    tableData.value = res.data.records
-    total.value = res.data.total
+    // 过滤掉当前登录的管理员自己
+    const currentUserId = userStore.userInfo?.id
+    tableData.value = (res.data.records || []).filter(item => item.id !== currentUserId)
+    total.value = res.data.total - (res.data.records?.some(item => item.id === currentUserId) ? 1 : 0)
   } catch (error) {
     console.error('获取用户列表失败:', error)
   } finally {

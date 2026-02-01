@@ -7,7 +7,7 @@
           <el-input v-model="queryParams.username" placeholder="请输入" clearable />
         </el-form-item>
         <el-form-item label="操作类型">
-          <el-select v-model="queryParams.operation" placeholder="全部" clearable>
+          <el-select v-model="queryParams.operation" placeholder="全部" clearable style="width: 120px">
             <el-option label="登录" value="登录" />
             <el-option label="新增" value="新增" />
             <el-option label="修改" value="修改" />
@@ -16,7 +16,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="状态">
-          <el-select v-model="queryParams.status" placeholder="全部" clearable>
+          <el-select v-model="queryParams.status" placeholder="全部" clearable style="width: 120px">
             <el-option label="成功" :value="1" />
             <el-option label="失败" :value="0" />
           </el-select>
