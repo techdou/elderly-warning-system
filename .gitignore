@@ -1,0 +1,17 @@
+# IDE/Editor
+.cursor/
+.qoder/
+
+# Docs
+文档.md
+
+# Dependencies
+node_modules/
+
+# Build outputs
+backend/target/
+
+# Python
+__pycache__/
+*.pyc
+.env

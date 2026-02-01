@@ -1,0 +1,172 @@
+// 全局样式
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Microsoft YaHei', 'PingFang SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  color: #333;
+  background-color: #f5f7fa;
+}
+
+// 滚动条样式
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #c0c4cc;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: #f5f7fa;
+}
+
+// 布局变量
+$sidebar-width: 220px;
+$header-height: 60px;
+
+// 侧边栏样式
+.sidebar {
+  width: $sidebar-width;
+  height: 100vh;
+  position: fixed;
+  left: 0;
+  top: 0;
+  background-color: #304156;
+  
+  .logo {
+    height: $header-height;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 18px;
+    font-weight: bold;
+    background-color: #263445;
+  }
+}
+
+// 主内容区
+.main-container {
+  margin-left: $sidebar-width;
+  min-height: 100vh;
+  
+  .header {
+    height: $header-height;
+    background-color: #fff;
+    box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  
+  .content {
+    padding: 20px;
+    min-height: calc(100vh - #{$header-height});
+  }
+}
+
+// 卡片样式
+.page-card {
+  background-color: #fff;
+  border-radius: 4px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.05);
+}
+
+// 表格操作按钮
+.table-actions {
+  display: flex;
+  gap: 8px;
+}
+
+// 表单样式
+.form-container {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+// 搜索表单
+.search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+  
+  .el-form-item {
+    margin-bottom: 0;
+  }
+}
+
+// 状态标签颜色
+.status-tag {
+  &.success { background-color: #67c23a; }
+  &.warning { background-color: #e6a23c; }
+  &.danger { background-color: #f56c6c; }
+  &.info { background-color: #909399; }
+}
+
+// 风险等级颜色
+.risk-level {
+  &.low { color: #67c23a; }
+  &.medium { color: #e6a23c; }
+  &.high { color: #f56c6c; }
+}
+
+// 数据统计卡片
+.stat-card {
+  background: #f0f7ff;
+  border-radius: 8px;
+  padding: 20px;
+  color: #303133;
+  border: 1px solid #d9ecff;
+  
+  .stat-title {
+    font-size: 14px;
+    color: #606266;
+    margin-bottom: 10px;
+  }
+  
+  .stat-value {
+    font-size: 32px;
+    font-weight: bold;
+    color: #303133;
+  }
+  
+  .stat-icon {
+    color: #409eff;
+  }
+  
+  &.green { 
+    background: #f0f9eb; 
+    border-color: #e1f3d8;
+    .stat-icon { color: #67c23a; }
+  }
+  &.blue { 
+    background: #f0f7ff; 
+    border-color: #d9ecff;
+    .stat-icon { color: #409eff; }
+  }
+  &.orange { 
+    background: #fdf6ec; 
+    border-color: #faecd8;
+    .stat-icon { color: #e6a23c; }
+  }
+  &.purple { 
+    background: #f5f0ff; 
+    border-color: #e9e0f7;
+    .stat-icon { color: #9b59b6; }
+  }
+}
