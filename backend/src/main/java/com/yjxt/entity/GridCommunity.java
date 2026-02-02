@@ -44,6 +44,11 @@ public class GridCommunity extends BaseEntity {
     private Integer sortOrder;
     
     /**
+     * 层级（扁平结构默认1）
+     */
+    private Integer level = 1;
+    
+    /**
      * 状态（0-禁用，1-启用）
      */
     private Integer status;

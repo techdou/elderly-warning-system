@@ -102,7 +102,7 @@ CREATE TABLE IF NOT EXISTS `grid_community` (
     `parent_id` BIGINT DEFAULT 0 COMMENT '父级ID',
     `name` VARCHAR(100) NOT NULL COMMENT '社区名称',
     `code` VARCHAR(50) NOT NULL COMMENT '社区编码',
-    `level` TINYINT NOT NULL COMMENT '层级（1-省/市，2-区/县，3-街道，4-社区，5-网格）',
+    `level` TINYINT DEFAULT 1 COMMENT '层级（1-省/市，2-区/县，3-街道，4-社区，5-网格）',
     `address` VARCHAR(255) COMMENT '详细地址',
     `leader_name` VARCHAR(50) COMMENT '负责人姓名',
     `leader_phone` VARCHAR(20) COMMENT '负责人电话',

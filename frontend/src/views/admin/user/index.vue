@@ -129,7 +129,6 @@
             <el-option label="家属" value="family" />
             <el-option label="随访人员" value="followup" />
             <el-option label="医生" value="doctor" />
-            <el-option label="管理员" value="admin" />
           </el-select>
         </el-form-item>
         <el-form-item label="状态">
