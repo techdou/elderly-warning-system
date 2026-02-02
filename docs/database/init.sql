@@ -752,6 +752,30 @@ CREATE TABLE IF NOT EXISTS `home_service` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='上门服务表';
 
 -- =====================================================
+-- 29. 社区医生关联表 (community_doctor)
+-- 说明：建立社区与签约医生的关联关系，用于问诊自动分配
+-- =====================================================
+CREATE TABLE IF NOT EXISTS `community_doctor` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    `community_id` BIGINT NOT NULL COMMENT '社区ID（关联grid_community）',
+    `doctor_user_id` BIGINT NOT NULL COMMENT '医生用户ID（关联sys_user）',
+    `is_primary` TINYINT DEFAULT 0 COMMENT '是否主责医生（0-否，1-是）',
+    `specialty` VARCHAR(100) COMMENT '擅长领域',
+    `service_start_date` DATE COMMENT '服务开始日期',
+    `status` TINYINT DEFAULT 1 COMMENT '状态（0-停止服务，1-服务中）',
+    `remark` VARCHAR(500) COMMENT '备注',
+    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `create_by` BIGINT COMMENT '创建人ID',
+    `update_by` BIGINT COMMENT '更新人ID',
+    `deleted` TINYINT DEFAULT 0 COMMENT '删除标志',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_community_doctor` (`community_id`, `doctor_user_id`),
+    KEY `idx_community_id` (`community_id`),
+    KEY `idx_doctor_user_id` (`doctor_user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='社区医生关联表';
+
+-- =====================================================
 -- 初始化数据
 -- =====================================================
 
@@ -1031,30 +1055,6 @@ CREATE TABLE IF NOT EXISTS `contact_message` (
     KEY `idx_receiver_id` (`receiver_id`),
     KEY `idx_send_time` (`send_time`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='家属沟通消息表';
-
--- =====================================================
--- 37. 社区医生关联表 (community_doctor)
--- 说明：建立社区与签约医生的关联关系，用于问诊自动分配
--- =====================================================
-CREATE TABLE IF NOT EXISTS `community_doctor` (
-    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键ID',
-    `community_id` BIGINT NOT NULL COMMENT '社区ID（关联grid_community）',
-    `doctor_user_id` BIGINT NOT NULL COMMENT '医生用户ID（关联sys_user）',
-    `is_primary` TINYINT DEFAULT 0 COMMENT '是否主责医生（0-否，1-是）',
-    `specialty` VARCHAR(100) COMMENT '擅长领域',
-    `service_start_date` DATE COMMENT '服务开始日期',
-    `status` TINYINT DEFAULT 1 COMMENT '状态（0-停止服务，1-服务中）',
-    `remark` VARCHAR(500) COMMENT '备注',
-    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-    `create_by` BIGINT COMMENT '创建人ID',
-    `update_by` BIGINT COMMENT '更新人ID',
-    `deleted` TINYINT DEFAULT 0 COMMENT '删除标志',
-    PRIMARY KEY (`id`),
-    UNIQUE KEY `uk_community_doctor` (`community_id`, `doctor_user_id`),
-    KEY `idx_community_id` (`community_id`),
-    KEY `idx_doctor_user_id` (`doctor_user_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='社区医生关联表';
 
 -- =====================================================
 -- 初始化 AI 模型配置数据
