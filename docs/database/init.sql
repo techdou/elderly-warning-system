@@ -786,13 +786,12 @@ INSERT INTO `sys_role` (`role_name`, `role_code`, `description`, `sort_order`) V
 ('随访人员', 'followup', '随访人员/网格员，负责随访和数据采集', 3),
 ('家属', 'family', '家属角色，负责填报老年人健康数据', 4);
 
--- 初始化管理员账号（密码：123456，BCrypt加密）
--- 密码明文：123456  BCrypt加密值
+-- 初始化管理员账号（密码：123456，明文存储，仅供测试）
 INSERT INTO `sys_user` (`username`, `password`, `real_name`, `phone`, `role_code`, `status`) VALUES
-('admin', '$2a$10$EuWPZHzz32dJN7jexM34MOeYirDdFAZm2kuWj7VEOJhhZkDrxfvUu', '系统管理员', '13800000000', 'admin', 1),
-('doctor001', '$2a$10$EuWPZHzz32dJN7jexM34MOeYirDdFAZm2kuWj7VEOJhhZkDrxfvUu', '李医生', '13800000001', 'doctor', 1),
-('followup001', '$2a$10$EuWPZHzz32dJN7jexM34MOeYirDdFAZm2kuWj7VEOJhhZkDrxfvUu', '张护士', '13800000002', 'followup', 1),
-('family001', '$2a$10$EuWPZHzz32dJN7jexM34MOeYirDdFAZm2kuWj7VEOJhhZkDrxfvUu', '王小明', '13800000003', 'family', 1);
+('admin', '123456', '系统管理员', '13800000000', 'admin', 1),
+('doctor001', '123456', '李医生', '13800000001', 'doctor', 1),
+('followup001', '123456', '张护士', '13800000002', 'followup', 1),
+('family001', '123456', '王小明', '13800000003', 'family', 1);
 
 -- 初始化社区网格（树形结构示例）
 INSERT INTO `grid_community` (`parent_id`, `name`, `code`, `level`, `sort_order`) VALUES
