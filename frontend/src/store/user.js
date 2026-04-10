@@ -69,7 +69,9 @@ export const useUserStore = defineStore('user', {
         family: '/family/elderly',
         followup: '/followup/elderly',
         doctor: '/doctor/patient',
-        admin: '/admin/user'
+        admin: '/admin/user',
+        grid_admin: '/grid/dashboard',
+        grid_worker: '/grid/dashboard'
       }
       const homePath = roleHomeMap[this.role] || '/login'
       router.push(homePath)

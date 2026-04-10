@@ -6,19 +6,24 @@ import com.yjxt.entity.AlertEvent;
 import com.yjxt.entity.AlertFamilyFeedback;
 import com.yjxt.entity.AlertHandle;
 import com.yjxt.entity.AlertRule;
+import com.yjxt.entity.ElderlyInfo;
 import com.yjxt.mapper.AlertEventMapper;
 import com.yjxt.mapper.AlertFamilyFeedbackMapper;
 import com.yjxt.mapper.AlertHandleMapper;
 import com.yjxt.mapper.AlertRuleMapper;
+import com.yjxt.mapper.ElderlyInfoMapper;
 import com.yjxt.service.AlertService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 预警服务实现
@@ -31,6 +36,7 @@ public class AlertServiceImpl implements AlertService {
     private final AlertHandleMapper alertHandleMapper;
     private final AlertRuleMapper alertRuleMapper;
     private final AlertFamilyFeedbackMapper alertFamilyFeedbackMapper;
+    private final ElderlyInfoMapper elderlyInfoMapper;
     
     // ========== 预警事件相关 ==========
     
@@ -38,10 +44,22 @@ public class AlertServiceImpl implements AlertService {
     public Page<AlertEvent> getAlertEventPage(Page<AlertEvent> page, Long elderlyId, String riskLevel, Integer status) {
         LambdaQueryWrapper<AlertEvent> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(elderlyId != null, AlertEvent::getElderlyId, elderlyId)
-               .eq(riskLevel != null, AlertEvent::getRiskLevel, riskLevel)
+               .eq(riskLevel != null && !riskLevel.isEmpty(), AlertEvent::getRiskLevel, riskLevel)
                .eq(status != null, AlertEvent::getStatus, status)
                .orderByDesc(AlertEvent::getAlertTime);
-        return alertEventMapper.selectPage(page, wrapper);
+        Page<AlertEvent> result = alertEventMapper.selectPage(page, wrapper);
+        
+        // 填充老年人姓名
+        if (result.getRecords() != null && !result.getRecords().isEmpty()) {
+            Set<Long> elderlyIds = result.getRecords().stream()
+                    .map(AlertEvent::getElderlyId)
+                    .collect(Collectors.toSet());
+            Map<Long, String> elderlyNameMap = elderlyInfoMapper.selectBatchIds(elderlyIds).stream()
+                    .collect(Collectors.toMap(ElderlyInfo::getId, ElderlyInfo::getName));
+            result.getRecords().forEach(event -> 
+                    event.setElderlyName(elderlyNameMap.get(event.getElderlyId())));
+        }
+        return result;
     }
     
     @Override
@@ -73,6 +91,8 @@ public class AlertServiceImpl implements AlertService {
         
         // 保存处置记录
         handle.setAlertId(alertId);
+        handle.setHandlerId(com.yjxt.security.SecurityUtils.getCurrentUserId());
+        handle.setHandlerType(com.yjxt.security.SecurityUtils.getCurrentRole());
         handle.setHandleTime(LocalDateTime.now());
         alertHandleMapper.insert(handle);
         
@@ -124,24 +144,38 @@ public class AlertServiceImpl implements AlertService {
         Long closedCount = alertEventMapper.selectCount(wrapper);
         stats.put("closedCount", closedCount);
         
-        // 按风险等级统计
+        // 按风险等级统计（待处理的）
         wrapper.clear();
         wrapper.eq(elderlyId != null, AlertEvent::getElderlyId, elderlyId)
-               .eq(AlertEvent::getRiskLevel, "high");
+               .eq(AlertEvent::getRiskLevel, "high")
+               .eq(AlertEvent::getStatus, 0);
         Long highRiskCount = alertEventMapper.selectCount(wrapper);
         stats.put("highRiskCount", highRiskCount);
+        stats.put("high", highRiskCount); // 前端期望字段
         
         wrapper.clear();
         wrapper.eq(elderlyId != null, AlertEvent::getElderlyId, elderlyId)
-               .eq(AlertEvent::getRiskLevel, "medium");
+               .eq(AlertEvent::getRiskLevel, "medium")
+               .eq(AlertEvent::getStatus, 0);
         Long mediumRiskCount = alertEventMapper.selectCount(wrapper);
         stats.put("mediumRiskCount", mediumRiskCount);
+        stats.put("medium", mediumRiskCount); // 前端期望字段
         
         wrapper.clear();
         wrapper.eq(elderlyId != null, AlertEvent::getElderlyId, elderlyId)
-               .eq(AlertEvent::getRiskLevel, "low");
+               .eq(AlertEvent::getRiskLevel, "low")
+               .eq(AlertEvent::getStatus, 0);
         Long lowRiskCount = alertEventMapper.selectCount(wrapper);
         stats.put("lowRiskCount", lowRiskCount);
+        stats.put("low", lowRiskCount); // 前端期望字段
+        
+        // 今日已处理
+        wrapper.clear();
+        wrapper.eq(elderlyId != null, AlertEvent::getElderlyId, elderlyId)
+               .in(AlertEvent::getStatus, 2, 3)
+               .ge(AlertEvent::getLastHandleTime, LocalDate.now().atStartOfDay());
+        Long todayHandled = alertEventMapper.selectCount(wrapper);
+        stats.put("handled", todayHandled); // 前端期望字段
         
         return stats;
     }

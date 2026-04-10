@@ -64,7 +64,7 @@ public class SysUser extends BaseEntity {
     private Long roleId;
     
     /**
-     * 角色编码（family-家属，followup-随访人员，doctor-医生，admin-管理员）
+     * 角色编码（family-家属，followup-随访人员，doctor-医生，grid_admin-社区级网格管理员，grid_worker-小区级网格员，admin-管理员）
      */
     private String roleCode;
     

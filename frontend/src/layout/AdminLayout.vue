@@ -1,8 +1,8 @@
 <template>
   <div class="layout-container">
-    <Sidebar :menu-list="menuList" title="系统管理" short-title="管理" />
-    <div class="main-container">
-      <Header profile-path="/admin/profile" />
+    <Sidebar :menu-list="menuList" title="系统管理" short-title="管理" :is-collapse="isCollapse" />
+    <div class="main-container" :class="{ collapsed: isCollapse }">
+      <Header profile-path="/admin/profile" :is-collapse="isCollapse" @toggle-collapse="isCollapse = !isCollapse" />
       <div class="content">
         <router-view v-slot="{ Component, route }">
           <transition name="fade" mode="out-in">
@@ -15,8 +15,11 @@
 </template>
 
 <script setup>
+import { ref } from 'vue'
 import Sidebar from './components/Sidebar.vue'
 import Header from './components/Header.vue'
+
+const isCollapse = ref(false)
 
 const menuList = [
   {
@@ -41,7 +44,17 @@ const menuList = [
     icon: 'FirstAidKit',
     children: [
       { path: '/admin/disease', title: '慢性病配置' },
-      { path: '/admin/alert-rule', title: '预警规则' }
+      { path: '/admin/alert-rule', title: '预警规则' },
+      { path: '/admin/key-population', title: '重点人群' }
+    ]
+  },
+  {
+    path: '/admin/drug-pay',
+    title: '药品与支付',
+    icon: 'CreditCard',
+    children: [
+      { path: '/admin/drug', title: '药品目录' },
+      { path: '/admin/payment', title: '支付管理' }
     ]
   },
   {
@@ -79,25 +92,32 @@ const menuList = [
 }
 
 .main-container {
-  margin-left: 220px;
+  margin-left: var(--sidebar-width);
   flex: 1;
   display: flex;
   flex-direction: column;
-  
+  transition: margin-left 0.25s ease;
+  min-width: 0;
+
+  &.collapsed {
+    margin-left: 64px;
+  }
+
   .content {
-    padding: 20px;
+    padding: 24px;
     flex: 1;
-    background-color: #f5f7fa;
+    background-color: var(--bg-base);
   }
 }
 
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 0.2s ease;
+  transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+  transform: translateY(6px);
 }
 </style>

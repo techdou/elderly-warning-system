@@ -1,6 +1,7 @@
 package com.yjxt.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.yjxt.dto.GridElderlyVO;
 import com.yjxt.entity.ElderlyChronicDisease;
 import com.yjxt.entity.ElderlyInfo;
 import com.yjxt.entity.FamilyBinding;
@@ -17,7 +18,7 @@ public interface ElderlyService {
     /**
      * 获取老年人分页列表
      */
-    Page<ElderlyInfo> getElderlyPage(Page<ElderlyInfo> page, String name, Long communityId, Long gridWorkerId, Integer status);
+    Page<ElderlyInfo> getElderlyPage(Page<ElderlyInfo> page, String name, Long communityId, Long gridWorkerId, String personType, Integer status);
     
     /**
      * 获取老年人详情
@@ -43,6 +44,12 @@ public interface ElderlyService {
      * 删除老年人档案
      */
     void deleteElderly(Long id);
+
+    /**
+     * 根据老年人ID同步精神疾病相关标签
+     * 从数据库读取 ElderlyInfo，根据 personType/severityLevel/mentalDisease 自动创建或更新标签
+     */
+    void syncMentalTags(Long elderlyId);
     
     /**
      * 获取网格员管辖的老年人列表
@@ -52,12 +59,22 @@ public interface ElderlyService {
     /**
      * 根据社区获取老年人分页列表（网格员用）
      */
-    Page<ElderlyInfo> getElderlyPageByCommunity(Page<ElderlyInfo> page, Long communityId, String name);
+    Page<ElderlyInfo> getElderlyPageByCommunity(Page<ElderlyInfo> page, Long communityId, String name, String personType, Integer status);
+    
+    /**
+     * 根据网格员ID获取老年人分页列表（小区级网格员用）
+     */
+    Page<ElderlyInfo> getElderlyPageByGridWorker(Page<ElderlyInfo> page, Long gridWorkerId, String name, String personType, Integer status);
+    
+    /**
+     * 根据社区获取老年人VO分页列表（包含扩展字段：年龄、慢性病、风险等级、最近随访）
+     */
+    Page<GridElderlyVO> getGridElderlyVOPageByCommunity(Page<GridElderlyVO> page, Long communityId, String name);
     
     /**
      * 根据多个社区获取老年人分页列表（医生用）
      */
-    Page<ElderlyInfo> getElderlyPageByCommunities(Page<ElderlyInfo> page, String name, List<Long> communityIds, Integer status);
+    Page<ElderlyInfo> getElderlyPageByCommunities(Page<ElderlyInfo> page, String name, List<Long> communityIds, String personType, Integer status);
     
     /**
      * 根据用户ID获取网格员ID
@@ -69,7 +86,8 @@ public interface ElderlyService {
     /**
      * 绑定家属
      */
-    void bindFamily(Long elderlyId, Long familyUserId, String relationship, Integer isPrimary);
+    void bindFamily(Long elderlyId, Long familyUserId, String relationship, Integer isPrimary,
+                    Integer canFillReport, Integer canReceiveAlert, Integer canViewMedicalOrder);
     
     /**
      * 解绑家属
@@ -85,6 +103,12 @@ public interface ElderlyService {
      * 获取老年人的家属列表
      */
     List<FamilyBinding> getFamilyBindings(Long elderlyId);
+
+    /**
+     * 更新监护人授权范围
+     */
+    void updateFamilyAuthScope(Long elderlyId, Long familyUserId,
+                               Integer canFillReport, Integer canReceiveAlert, Integer canViewMedicalOrder);
     
     // ========== 慢性病关联相关 ==========
     

@@ -36,6 +36,7 @@ const familyRoutes = [
       { path: 'followup', name: 'FamilyFollowup', component: () => import('@/views/family/followup/index.vue'), meta: { title: '随访记录' } },
       { path: 'contact', name: 'FamilyWorkerContact', component: () => import('@/views/family/contact/index.vue'), meta: { title: '随访人员沟通' } },
       { path: 'consultation', name: 'FamilyConsultation', component: () => import('@/views/family/consultation/index.vue'), meta: { title: '问诊记录' } },
+      { path: 'payment', name: 'FamilyPayment', component: () => import('@/views/family/payment/index.vue'), meta: { title: '费用支付' } },
       { path: 'knowledge', name: 'HealthKnowledge', component: () => import('@/views/family/knowledge/index.vue'), meta: { title: '健康知识' } },
       { path: 'knowledge/:id', name: 'KnowledgeDetail', component: () => import('@/views/family/knowledge/detail.vue'), meta: { title: '知识详情' } },
       { path: 'profile', name: 'FamilyProfile', component: () => import('@/views/family/profile/index.vue'), meta: { title: '个人中心' } }
@@ -56,6 +57,7 @@ const followupRoutes = [
       { path: 'task', name: 'FollowupTask', component: () => import('@/views/followup/task/index.vue'), meta: { title: '随访任务' } },
       { path: 'task/collect/:id', name: 'DataCollect', component: () => import('@/views/followup/task/collect.vue'), meta: { title: '数据采集' } },
       { path: 'risk', name: 'RiskAssess', component: () => import('@/views/followup/risk/index.vue'), meta: { title: 'AI风险评估' } },
+      { path: 'mental', name: 'MentalMonitor', component: () => import('@/views/followup/mental/index.vue'), meta: { title: '精神状态监测' } },
       { path: 'alert', name: 'FollowupAlert', component: () => import('@/views/followup/alert/index.vue'), meta: { title: '预警事件' } },
       { path: 'alert/handle/:id', name: 'AlertHandle', component: () => import('@/views/followup/alert/handle.vue'), meta: { title: '预警处置' } },
       { path: 'service', name: 'HomeService', component: () => import('@/views/followup/service/index.vue'), meta: { title: '上门服务' } },
@@ -72,19 +74,47 @@ const doctorRoutes = [
   {
     path: '/doctor',
     component: () => import('@/layout/DoctorLayout.vue'),
-    redirect: '/doctor/patient',
+    redirect: '/doctor/dashboard',
     meta: { title: '医生端', roles: ['doctor'] },
     children: [
-      { path: 'patient', name: 'PatientList', component: () => import('@/views/doctor/patient/index.vue'), meta: { title: '患者列表' } },
-      { path: 'patient/:id', name: 'PatientDetail', component: () => import('@/views/doctor/patient/detail.vue'), meta: { title: '患者详情' } },
-      { path: 'alert', name: 'DoctorAlert', component: () => import('@/views/doctor/alert/index.vue'), meta: { title: '风险预警' } },
-      { path: 'alert/handle/:id', name: 'DoctorAlertHandle', component: () => import('@/views/doctor/alert/handle.vue'), meta: { title: '预警处理' } },
-      { path: 'consultation', name: 'ConsultationList', component: () => import('@/views/doctor/consultation/index.vue'), meta: { title: '在线问诊' } },
-      { path: 'consultation/:id', name: 'ConsultationDetail', component: () => import('@/views/doctor/consultation/detail.vue'), meta: { title: '问诊详情' } },
-      { path: 'order', name: 'MedicalOrder', component: () => import('@/views/doctor/order/index.vue'), meta: { title: '医嘱管理' } },
-      { path: 'analysis', name: 'DataAnalysis', component: () => import('@/views/doctor/analysis/index.vue'), meta: { title: '数据分析' } },
-      { path: 'record', name: 'MedicalRecord', component: () => import('@/views/doctor/record/index.vue'), meta: { title: '诊疗记录' } },
+      { path: 'dashboard', name: 'DoctorDashboard', component: () => import('@/views/doctor/dashboard/index.vue'), meta: { title: '工作台' } },
+      { path: 'patient', name: 'DoctorPatient', component: () => import('@/views/doctor/patient/index.vue'), meta: { title: '患者管理' } },
+      { path: 'patient/:id', name: 'DoctorPatientDetail', component: () => import('@/views/doctor/patient/detail.vue'), meta: { title: '患者详情' } },
+      { path: 'alert', name: 'DoctorAlert', component: () => import('@/views/doctor/alert/index.vue'), meta: { title: '预警事件' } },
+      { path: 'alert/handle/:id', name: 'DoctorAlertHandle', component: () => import('@/views/doctor/alert/handle.vue'), meta: { title: '预警处置' } },
+      { path: 'consultation', name: 'DoctorConsultation', component: () => import('@/views/doctor/consultation/index.vue'), meta: { title: '在线问诊' } },
+      { path: 'consultation/:id', name: 'DoctorConsultationDetail', component: () => import('@/views/doctor/consultation/detail.vue'), meta: { title: '问诊详情' } },
+      { path: 'order', name: 'DoctorOrder', component: () => import('@/views/doctor/order/index.vue'), meta: { title: '医嘱管理' } },
+      { path: 'prescription', name: 'DoctorPrescription', component: () => import('@/views/doctor/prescription/index.vue'), meta: { title: '处方管理' } },
+      { path: 'record', name: 'DoctorRecord', component: () => import('@/views/doctor/record/index.vue'), meta: { title: '诊疗记录' } },
+      { path: 'analysis', name: 'DoctorAnalysis', component: () => import('@/views/doctor/analysis/index.vue'), meta: { title: '数据分析' } },
+      { path: 'statistics', redirect: '/doctor/analysis' },
       { path: 'profile', name: 'DoctorProfile', component: () => import('@/views/doctor/profile/index.vue'), meta: { title: '个人中心' } }
+    ]
+  }
+]
+
+// 网格人员端路由
+const gridRoutes = [
+  {
+    path: '/grid',
+    component: () => import('@/layout/GridLayout.vue'),
+    redirect: '/grid/dashboard',
+    meta: { title: '网格管理端', roles: ['grid_admin', 'grid_worker'] },
+    children: [
+      { path: 'dashboard', name: 'GridDashboard', component: () => import('@/views/grid/dashboard.vue'), meta: { title: '工作台' } },
+      { path: 'elderly', name: 'GridElderly', component: () => import('@/views/grid/elderly.vue'), meta: { title: '网格老年人' } },
+      { path: 'elderly/:id', name: 'GridElderlyDetail', component: () => import('@/views/followup/elderly/detail.vue'), meta: { title: '老年人详情' } },
+      { path: 'report', name: 'GridReport', component: () => import('@/views/admin/grid-report/index.vue'), meta: { title: '问题上报' } },
+      { path: 'task', name: 'GridTask', component: () => import('@/views/followup/task/index.vue'), meta: { title: '随访任务' } },
+      { path: 'task/collect/:id', name: 'GridDataCollect', component: () => import('@/views/followup/task/collect.vue'), meta: { title: '数据采集' } },
+      { path: 'mental', name: 'GridMental', component: () => import('@/views/followup/mental/index.vue'), meta: { title: '精神状态监测' } },
+      { path: 'alert', name: 'GridAlert', component: () => import('@/views/followup/alert/index.vue'), meta: { title: '预警事件' } },
+      { path: 'alert/handle/:id', name: 'GridAlertHandle', component: () => import('@/views/followup/alert/handle.vue'), meta: { title: '预警处置' } },
+      { path: 'service', name: 'GridService', component: () => import('@/views/followup/service/index.vue'), meta: { title: '上门服务' } },
+      { path: 'family', name: 'GridFamily', component: () => import('@/views/followup/family/index.vue'), meta: { title: '家属沟通' } },
+      { path: 'statistics', name: 'GridStatistics', component: () => import('@/views/followup/statistics/index.vue'), meta: { title: '工作统计' } },
+      { path: 'profile', name: 'GridProfile', component: () => import('@/views/followup/profile/index.vue'), meta: { title: '个人中心' } }
     ]
   }
 ]
@@ -106,8 +136,12 @@ const adminRoutes = [
       { path: 'elderly', name: 'AdminElderlyManage', component: () => import('@/views/admin/elderly/index.vue'), meta: { title: '老人管理' } },
       { path: 'disease', name: 'DiseaseManage', component: () => import('@/views/admin/disease/index.vue'), meta: { title: '慢性病配置' } },
       { path: 'alert-rule', name: 'AlertRuleManage', component: () => import('@/views/admin/alert-rule/index.vue'), meta: { title: '预警规则' } },
+      { path: 'key-population', name: 'KeyPopulationManage', component: () => import('@/views/admin/key-population/index.vue'), meta: { title: '重点人群' } },
+      { path: 'drug', name: 'DrugManage', component: () => import('@/views/admin/drug/index.vue'), meta: { title: '药品管理' } },
+      { path: 'payment', name: 'PaymentManage', component: () => import('@/views/admin/payment/index.vue'), meta: { title: '支付管理' } },
       { path: 'ai-model', name: 'AIModelManage', component: () => import('@/views/admin/ai-model/index.vue'), meta: { title: 'AI模型管理' } },
       { path: 'alert-monitor', name: 'AlertMonitor', component: () => import('@/views/admin/alert-monitor/index.vue'), meta: { title: '预警监控' } },
+      { path: 'grid-report', name: 'GridReportManage', component: () => import('@/views/admin/grid-report/index.vue'), meta: { title: '上报管理' } },
       { path: 'statistics', name: 'SystemStatistics', component: () => import('@/views/admin/statistics/index.vue'), meta: { title: '数据统计' } },
       { path: 'log', name: 'OperationLog', component: () => import('@/views/admin/log/index.vue'), meta: { title: '操作日志' } },
       { path: 'config', name: 'SystemConfig', component: () => import('@/views/admin/config/index.vue'), meta: { title: '系统配置' } },
@@ -123,6 +157,7 @@ const routes = [
   ...followupRoutes,
   ...doctorRoutes,
   ...adminRoutes,
+  ...gridRoutes,
   { path: '/:pathMatch(.*)*', name: 'NotFound', component: () => import('@/views/error/404.vue') }
 ]
 

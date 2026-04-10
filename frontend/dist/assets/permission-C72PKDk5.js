@@ -1,1 +1,0 @@
-import{aG as r}from"./index-D7BAsbay.js";function t(){return r({url:"/permission/tree",method:"get"})}function n(e){return r({url:"/permission",method:"post",data:e})}function o(e,s){return r({url:`/permission/${e}`,method:"put",data:s})}function u(e){return r({url:`/permission/${e}`,method:"delete"})}export{n as a,u as d,t as g,o as u};

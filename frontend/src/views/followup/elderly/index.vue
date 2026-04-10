@@ -72,7 +72,7 @@
         <el-table-column prop="name" label="姓名" width="100" />
         <el-table-column prop="gender" label="性别" width="60">
           <template #default="{ row }">
-            {{ row.gender === 1 ? '男' : '女' }}
+            {{ row.gender === 1 ? '男' : (row.gender === 2 ? '女' : '未知') }}
           </template>
         </el-table-column>
         <el-table-column prop="age" label="年龄" width="60" />
@@ -100,8 +100,8 @@
 
       <!-- 分页 -->
       <el-pagination
-        v-model:current-page="queryParams.pageNum"
-        v-model:page-size="queryParams.pageSize"
+        v-model:current-page="queryParams.current"
+        v-model:page-size="queryParams.size"
         :page-sizes="[10, 20, 50]"
         :total="total"
         layout="total, sizes, prev, pager, next, jumper"
@@ -133,7 +133,7 @@
             <el-form-item label="性别" prop="gender">
               <el-radio-group v-model="formData.gender">
                 <el-radio :value="1">男</el-radio>
-                <el-radio :value="0">女</el-radio>
+                <el-radio :value="2">女</el-radio>
               </el-radio-group>
             </el-form-item>
           </el-col>
@@ -331,7 +331,40 @@ const getList = async () => {
   try {
     const res = await getGridElderlyList(queryParams)
     // 后端返回的是 records，不是 list
-    tableData.value = res.data?.records || res.data?.list || []
+    let rawData = res.data?.records || res.data?.list || []
+    
+    // 处理数据:计算年龄、格式化数据等
+    tableData.value = rawData.map(item => {
+      // 计算年龄
+      if (item.birthDate) {
+        const birthDate = new Date(item.birthDate)
+        const today = new Date()
+        let age = today.getFullYear() - birthDate.getFullYear()
+        const monthDiff = today.getMonth() - birthDate.getMonth()
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+          age--
+        }
+        item.age = age
+      }
+      
+      // 如果没有diseases字段,设置为空数组
+      if (!item.diseases) {
+        item.diseases = []
+      }
+      
+      // 如果没有riskLevel,默认设置为low
+      if (!item.riskLevel) {
+        item.riskLevel = 'low'
+      }
+      
+      // 格式化lastFollowup字段
+      if (item.lastFollowup) {
+        item.lastFollowup = item.lastFollowup.split(' ')[0] // 只保留日期部分
+      }
+      
+      return item
+    })
+    
     total.value = res.data?.total || 0
     
     // 统计各风险等级数量

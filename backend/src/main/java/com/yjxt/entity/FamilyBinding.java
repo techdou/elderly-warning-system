@@ -55,6 +55,21 @@ public class FamilyBinding extends BaseEntity {
      * 确认时间
      */
     private LocalDateTime confirmTime;
+
+    /**
+     * 代填报权限（0-无，1-有）
+     */
+    private Integer canFillReport;
+
+    /**
+     * 接收预警权限（0-无，1-有）
+     */
+    private Integer canReceiveAlert;
+
+    /**
+     * 查看医嘱权限（0-无，1-有）
+     */
+    private Integer canViewMedicalOrder;
     
     /**
      * 备注

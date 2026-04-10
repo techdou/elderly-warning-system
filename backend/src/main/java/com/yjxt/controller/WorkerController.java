@@ -7,6 +7,7 @@ import com.yjxt.common.PageResult;
 import com.yjxt.common.Result;
 import com.yjxt.entity.*;
 import com.yjxt.mapper.*;
+import com.yjxt.security.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.util.StringUtils;
@@ -46,10 +47,12 @@ public class WorkerController {
             PageQuery pageQuery,
             @RequestParam(required = false) String name,
             @RequestParam(required = false) Long communityId,
+            @RequestParam(required = false) Integer workerLevel,
             @RequestParam(required = false) Integer status) {
         Page<GridWorker> page = new Page<>(pageQuery.getCurrent(), pageQuery.getSize());
         LambdaQueryWrapper<GridWorker> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(communityId != null, GridWorker::getCommunityId, communityId)
+               .eq(workerLevel != null, GridWorker::getWorkerLevel, workerLevel)
                .eq(status != null, GridWorker::getStatus, status)
                .orderByDesc(GridWorker::getCreateTime);
         Page<GridWorker> result = gridWorkerMapper.selectPage(page, wrapper);
@@ -245,40 +248,86 @@ public class WorkerController {
     
     /**
      * 获取可分配的老人列表（未分配网格员的老人 + 当前网格员负责的老人）
+     * grid_admin：仅限本社区范围
      */
     @GetMapping("/{id}/assignable-elderly")
-    @PreAuthorize("hasRole('admin')")
+    @PreAuthorize("hasAnyRole('admin', 'grid_admin')")
     public Result<Map<String, Object>> getAssignableElderly(@PathVariable Long id) {
-        // 获取未分配网格员的老人
+        // grid_admin 校验：目标网格员必须在本社区
+        String role = SecurityUtils.getCurrentRole();
+        Long adminCommunityId = null;
+        if ("grid_admin".equals(role)) {
+            GridWorker adminWorker = gridWorkerMapper.selectByUserId(SecurityUtils.getCurrentUserId());
+            if (adminWorker == null || adminWorker.getCommunityId() == null) {
+                return Result.error("未找到社区管理员信息");
+            }
+            GridWorker targetWorker = gridWorkerMapper.selectById(id);
+            if (targetWorker == null || !adminWorker.getCommunityId().equals(targetWorker.getCommunityId())) {
+                return Result.error("只能查看本社区网格员的可分配老人");
+            }
+            adminCommunityId = adminWorker.getCommunityId();
+        }
+
+        // 获取未分配网格员的老人（grid_admin 限制在本社区）
         LambdaQueryWrapper<ElderlyInfo> unassignedWrapper = new LambdaQueryWrapper<>();
         unassignedWrapper.isNull(ElderlyInfo::getGridWorkerId)
                          .eq(ElderlyInfo::getDeleted, 0)
                          .eq(ElderlyInfo::getStatus, 1);
+        if (adminCommunityId != null) {
+            unassignedWrapper.eq(ElderlyInfo::getCommunityId, adminCommunityId);
+        }
         List<ElderlyInfo> unassignedList = elderlyInfoMapper.selectList(unassignedWrapper);
-        
+
         // 获取当前网格员已分配的老人
         LambdaQueryWrapper<ElderlyInfo> assignedWrapper = new LambdaQueryWrapper<>();
         assignedWrapper.eq(ElderlyInfo::getGridWorkerId, id)
                        .eq(ElderlyInfo::getDeleted, 0);
+        if (adminCommunityId != null) {
+            assignedWrapper.eq(ElderlyInfo::getCommunityId, adminCommunityId);
+        }
         List<ElderlyInfo> assignedList = elderlyInfoMapper.selectList(assignedWrapper);
         List<Long> assignedIds = assignedList.stream().map(ElderlyInfo::getId).toList();
-        
+
         Map<String, Object> result = new HashMap<>();
         result.put("elderlyList", unassignedList);
         result.put("assignedList", assignedList);
         result.put("assignedIds", assignedIds);
-        
+
         return Result.success(result);
     }
-    
+
     /**
      * 分配老人给网格员
+     * grid_admin：仅限本社区范围
      */
     @PostMapping("/{id}/assign-elderly")
-    @PreAuthorize("hasRole('admin')")
+    @PreAuthorize("hasAnyRole('admin', 'grid_admin')")
     public Result<Void> assignElderly(@PathVariable Long id, @RequestBody Map<String, List<Long>> params) {
         List<Long> elderlyIds = params.get("elderlyIds");
-        
+
+        // grid_admin 校验：只能分配本社区的老人给本社区网格员
+        String role = SecurityUtils.getCurrentRole();
+        if ("grid_admin".equals(role)) {
+            GridWorker adminWorker = gridWorkerMapper.selectByUserId(SecurityUtils.getCurrentUserId());
+            if (adminWorker == null || adminWorker.getCommunityId() == null) {
+                return Result.error("未找到社区管理员信息");
+            }
+            GridWorker targetWorker = gridWorkerMapper.selectById(id);
+            if (targetWorker == null || !adminWorker.getCommunityId().equals(targetWorker.getCommunityId())) {
+                return Result.error("只能分配老人给本社区网格员");
+            }
+            Long communityId = adminWorker.getCommunityId();
+            // 校验所有待分配老人都属于本社区
+            if (elderlyIds != null && !elderlyIds.isEmpty()) {
+                for (Long elderlyId : elderlyIds) {
+                    ElderlyInfo elderly = elderlyInfoMapper.selectById(elderlyId);
+                    if (elderly == null || !communityId.equals(elderly.getCommunityId())) {
+                        return Result.error("只能分配本社区的老人");
+                    }
+                }
+            }
+        }
+
         // 先取消原来分配给该网格员的老人
         LambdaQueryWrapper<ElderlyInfo> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ElderlyInfo::getGridWorkerId, id);
@@ -287,7 +336,7 @@ public class WorkerController {
             elderly.setGridWorkerId(null);
             elderlyInfoMapper.updateById(elderly);
         }
-        
+
         // 分配新的老人
         if (elderlyIds != null && !elderlyIds.isEmpty()) {
             for (Long elderlyId : elderlyIds) {
@@ -298,7 +347,68 @@ public class WorkerController {
                 }
             }
         }
-        
+
         return Result.success("分配成功", null);
+    }
+    
+    // ========== 社区级管理员：下级网格员管理 ==========
+    
+    /**
+     * 社区级管理员：查看本社区下级网格员列表
+     */
+    @GetMapping("/sub-workers")
+    @PreAuthorize("hasAnyRole('grid_admin', 'admin')")
+    public Result<PageResult<GridWorker>> getSubWorkers(PageQuery pageQuery) {
+        String role = SecurityUtils.getCurrentRole();
+        Long userId = SecurityUtils.getCurrentUserId();
+        Page<GridWorker> page = new Page<>(pageQuery.getCurrent(), pageQuery.getSize());
+        
+        LambdaQueryWrapper<GridWorker> wrapper = new LambdaQueryWrapper<>();
+        
+        if ("grid_admin".equals(role)) {
+            // 社区级管理员：只看本社区的小区级网格员
+            GridWorker currentWorker = gridWorkerMapper.selectByUserId(userId);
+            if (currentWorker == null || currentWorker.getCommunityId() == null) {
+                return Result.success(PageResult.of(new Page<>()));
+            }
+            wrapper.eq(GridWorker::getCommunityId, currentWorker.getCommunityId())
+                   .eq(GridWorker::getWorkerLevel, 2); // 小区级网格员
+        }
+        // admin 角色已经在 list 接口中处理
+        
+        wrapper.eq(GridWorker::getStatus, 1)
+               .eq(GridWorker::getDeleted, 0)
+               .orderByDesc(GridWorker::getCreateTime);
+        
+        Page<GridWorker> result = gridWorkerMapper.selectPage(page, wrapper);
+        
+        // 填充关联信息
+        List<GridWorker> records = result.getRecords();
+        if (!records.isEmpty()) {
+            List<Long> userIds = records.stream().map(GridWorker::getUserId).distinct().collect(Collectors.toList());
+            
+            Map<Long, SysUser> userMap = new HashMap<>();
+            if (!userIds.isEmpty()) {
+                List<SysUser> users = sysUserMapper.selectBatchIds(userIds);
+                userMap = users.stream().collect(Collectors.toMap(SysUser::getId, u -> u));
+            }
+            
+            for (GridWorker worker : records) {
+                SysUser user = userMap.get(worker.getUserId());
+                if (user != null) {
+                    worker.setRealName(user.getRealName());
+                    worker.setPhone(user.getPhone());
+                    worker.setUsername(user.getUsername());
+                }
+                // 统计管辖老人数
+                LambdaQueryWrapper<ElderlyInfo> elderlyWrapper = new LambdaQueryWrapper<>();
+                elderlyWrapper.eq(ElderlyInfo::getGridWorkerId, worker.getId())
+                              .eq(ElderlyInfo::getDeleted, 0);
+                Long count = elderlyInfoMapper.selectCount(elderlyWrapper);
+                worker.setElderlyCount(count.intValue());
+            }
+        }
+        
+        return Result.success(PageResult.of(result));
     }
 }

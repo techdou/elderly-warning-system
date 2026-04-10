@@ -15,7 +15,8 @@ engine = create_engine(
     pool_size=5,
     max_overflow=10,
     pool_pre_ping=True,
-    echo=settings.DEBUG
+    echo=settings.DEBUG,
+    connect_args=settings.DB_CONNECT_ARGS
 )
 
 # 创建会话工厂

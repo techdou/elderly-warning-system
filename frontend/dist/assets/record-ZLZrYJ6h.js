@@ -1,1 +1,0 @@
-import{aG as r}from"./index-D7BAsbay.js";function d(e){return r({url:"/medical-record/list",method:"get",params:e})}function o(e){return r({url:"/medical-record",method:"post",data:e})}function a(e,t){return r({url:`/medical-record/${e}`,method:"put",data:t})}function i(e){return r({url:`/medical-record/patient/${e}`,method:"get"})}export{d as a,o as c,i as g,a as u};

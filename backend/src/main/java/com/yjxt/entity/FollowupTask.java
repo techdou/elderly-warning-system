@@ -55,6 +55,16 @@ public class FollowupTask extends BaseEntity {
      * 状态（0-待执行，1-执行中，2-已完成，3-已取消）
      */
     private Integer status;
+
+    /**
+     * 优先级（1-普通，2-重要，3-高优先级）
+     */
+    private Integer priority;
+
+    /**
+     * 任务场景（normal-常规，key_population-重点人群，mental_risk-精神风险）
+     */
+    private String taskScene;
     
     /**
      * 任务说明

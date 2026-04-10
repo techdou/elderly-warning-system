@@ -54,6 +54,15 @@ public class FollowupServiceImpl implements FollowupService {
     @Override
     public void addTask(FollowupTask task) {
         task.setStatus(0); // 待执行
+        if (task.getPriority() == null) {
+            task.setPriority(1);
+        }
+        if (task.getTaskScene() == null || task.getTaskScene().isBlank()) {
+            task.setTaskScene("normal");
+        }
+        if (task.getWorkerId() == null) {
+            throw new RuntimeException("随访人员ID(workerId)不能为空");
+        }
         taskMapper.insert(task);
     }
     

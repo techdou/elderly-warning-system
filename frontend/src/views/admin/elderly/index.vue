@@ -12,6 +12,12 @@
         <el-form-item label="姓名">
           <el-input v-model="queryParams.name" placeholder="请输入姓名" clearable style="width: 150px" />
         </el-form-item>
+        <el-form-item label="人员类型">
+          <el-select v-model="queryParams.personType" placeholder="全部类型" clearable style="width: 150px">
+            <el-option label="普通老年人" value="elderly" />
+            <el-option label="精神障碍患者" value="mental_disorder" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="所属网格">
           <el-select
             v-model="queryParams.communityId"
@@ -41,6 +47,12 @@
       <!-- 列表 -->
       <el-table :data="tableData" v-loading="loading" border>
         <el-table-column prop="name" label="姓名" width="100" />
+        <el-table-column prop="personType" label="人员类型" width="120" align="center">
+          <template #default="{ row }">
+            <el-tag v-if="row.personType === 'mental_disorder'" type="danger" size="small">精神障碍</el-tag>
+            <el-tag v-else type="info" size="small">普通老年人</el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="gender" label="性别" width="60" align="center">
           <template #default="{ row }">{{ row.gender === 1 ? '男' : '女' }}</template>
         </el-table-column>
@@ -114,7 +126,7 @@
     </el-dialog>
 
     <!-- 编辑老人弹窗 -->
-    <el-dialog v-model="editDialogVisible" title="编辑老人信息" width="600px">
+    <el-dialog v-model="editDialogVisible" title="编辑老人信息" width="700px">
       <el-form ref="editFormRef" :model="editForm" :rules="editRules" label-width="100px">
         <el-row :gutter="16">
           <el-col :span="12">
@@ -155,12 +167,84 @@
             <el-option v-for="item in communityList" :key="item.id" :label="item.name" :value="item.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label="状态">
-          <el-radio-group v-model="editForm.status">
-            <el-radio :value="1">在管</el-radio>
-            <el-radio :value="0">停管</el-radio>
-          </el-radio-group>
-        </el-form-item>
+        <el-row :gutter="16">
+          <el-col :span="12">
+            <el-form-item label="人员类型">
+              <el-select v-model="editForm.personType" placeholder="请选择人员类型" style="width: 100%">
+                <el-option label="普通老年人" value="elderly" />
+                <el-option label="精神障碍患者" value="mental_disorder" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="状态">
+              <el-radio-group v-model="editForm.status">
+                <el-radio :value="1">在管</el-radio>
+                <el-radio :value="0">停管</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <!-- 精神障碍患者专用字段 -->
+        <template v-if="editForm.personType === 'mental_disorder'">
+          <el-divider content-position="left">精神疾病信息</el-divider>
+          <el-row :gutter="16">
+            <el-col :span="12">
+              <el-form-item label="疾病类型">
+                <el-select v-model="editForm.mentalDisease" placeholder="请选择疾病类型" style="width: 100%">
+                  <el-option label="精神分裂症" value="schizophrenia" />
+                  <el-option label="双相情感障碍" value="bipolar" />
+                  <el-option label="偏执性精神病" value="paranoid" />
+                  <el-option label="分裂情感障碍" value="schizoaffective" />
+                  <el-option label="癫痫所致精神障碍" value="epilepsy" />
+                  <el-option label="精神发育迟滞伴精神障碍" value="retardation" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="严重程度">
+                <el-select v-model="editForm.severityLevel" placeholder="请选择严重程度" style="width: 100%">
+                  <el-option label="轻度" :value="1" />
+                  <el-option label="中度" :value="2" />
+                  <el-option label="重度" :value="3" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="16">
+            <el-col :span="12">
+              <el-form-item label="危险性等级">
+                <el-select v-model="editForm.riskLevel" placeholder="请选择危险性等级" style="width: 100%">
+                  <el-option label="0级" :value="0" />
+                  <el-option label="1级" :value="1" />
+                  <el-option label="2级" :value="2" />
+                  <el-option label="3级" :value="3" />
+                  <el-option label="4级" :value="4" />
+                  <el-option label="5级" :value="5" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="自理能力">
+                <el-select v-model="editForm.selfCareAbility" placeholder="请选择自理能力" style="width: 100%">
+                  <el-option label="完全自理" :value="1" />
+                  <el-option label="部分自理" :value="2" />
+                  <el-option label="不能自理" :value="3" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="16">
+            <el-col :span="12">
+              <el-form-item label="需要监护人">
+                <el-radio-group v-model="editForm.needGuardian">
+                  <el-radio :value="1">是</el-radio>
+                  <el-radio :value="0">否</el-radio>
+                </el-radio-group>
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </template>
       </el-form>
       <template #footer>
         <el-button @click="editDialogVisible = false">取消</el-button>
@@ -181,6 +265,7 @@ const queryParams = reactive({
   current: 1,
   size: 10,
   name: '',
+  personType: '',
   communityId: null,
   hasCommunity: ''
 })
@@ -206,6 +291,12 @@ const editForm = reactive({
   birthDate: '',
   address: '',
   communityId: null,
+  personType: 'elderly',
+  mentalDisease: '',
+  severityLevel: null,
+  riskLevel: null,
+  selfCareAbility: null,
+  needGuardian: 0,
   status: 1
 })
 
@@ -258,6 +349,7 @@ const handleSearch = () => {
 
 const handleReset = () => {
   queryParams.name = ''
+  queryParams.personType = ''
   queryParams.communityId = null
   queryParams.hasCommunity = ''
   handleSearch()
@@ -293,6 +385,12 @@ const handleEdit = (row) => {
     birthDate: row.birthDate,
     address: row.address,
     communityId: row.communityId,
+    personType: row.personType || 'elderly',
+    mentalDisease: row.mentalDisease || '',
+    severityLevel: row.severityLevel,
+    riskLevel: row.riskLevel,
+    selfCareAbility: row.selfCareAbility,
+    needGuardian: row.needGuardian || 0,
     status: row.status
   })
   editDialogVisible.value = true

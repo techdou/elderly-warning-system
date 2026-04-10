@@ -89,11 +89,13 @@
                     发送消息
                   </el-button>
                   <el-button 
-                    :type="isRecording ? 'danger' : 'default'" 
+                    :type="isRecording ? 'danger' : (isProcessing ? 'warning' : 'default')" 
                     @click="toggleVoiceInput"
+                    :disabled="isProcessing"
                   >
-                    <el-icon><Microphone /></el-icon>
-                    {{ isRecording ? '停止录音' : '语音输入' }}
+                    <el-icon v-if="isProcessing" class="is-loading"><Loading /></el-icon>
+                    <el-icon v-else><Microphone /></el-icon>
+                    {{ isProcessing ? '识别中...' : (isRecording ? '停止录音' : '语音输入') }}
                   </el-button>
                 </div>
                 <span class="tip">Enter 发送</span>
@@ -124,7 +126,9 @@
 <script setup>
 import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 import { ElMessage } from 'element-plus'
+import { Microphone, Loading } from '@element-plus/icons-vue'
 import { getContactList, getMessages, sendMessage as sendMessageApi } from '@/api/contact'
+import { recognizeSpeech } from '@/api/ai'
 
 
 const searchKeyword = ref('')
@@ -134,72 +138,189 @@ const messageList = ref([])
 const inputMessage = ref('')
 const messageListRef = ref(null)
 
-// 语音输入相关
+// 语音输入相关（前端录音 + 后端离线识别）
 const isRecording = ref(false)
-let recognition = null
+const isProcessing = ref(false)
 
-const initSpeechRecognition = () => {
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
-  if (!SpeechRecognition) {
-    return null
+// 录音相关变量
+let audioContext = null
+let mediaStream = null
+let sourceNode = null
+let processorNode = null
+let audioChunks = []
+
+const toggleVoiceInput = async () => {
+  if (isProcessing.value) {
+    ElMessage.warning('正在识别中，请稍候...')
+    return
   }
-  
-  const recognizer = new SpeechRecognition()
-  recognizer.continuous = true
-  recognizer.interimResults = true
-  recognizer.lang = 'zh-CN'
-  
-  recognizer.onresult = (event) => {
-    let transcript = ''
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      transcript += event.results[i][0].transcript
-    }
-    inputMessage.value = transcript
+
+  if (isRecording.value) {
+    await stopVoiceRecording()
+  } else {
+    await startVoiceRecording()
   }
-  
-  recognizer.onend = () => {
-    // 只有手动停止时才设置为 false，这里不做处理
-  }
-  
-  recognizer.onerror = (event) => {
-    isRecording.value = false
-    if (event.error === 'not-allowed') {
-      ElMessage.error('请允许浏览器使用麦克风')
-    } else if (event.error !== 'aborted') {
-      ElMessage.error('语音识别出错，请重试')
-    }
-  }
-  
-  return recognizer
 }
 
-const toggleVoiceInput = () => {
-  if (!recognition) {
-    recognition = initSpeechRecognition()
-    if (!recognition) {
-      ElMessage.warning('您的浏览器不支持语音输入，请使用 Chrome 或 Edge 浏览器')
-      return
+const startVoiceRecording = async () => {
+  // 请求麦克风权限
+  try {
+    mediaStream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        channelCount: 1,
+        echoCancellation: true,
+        noiseSuppression: true
+      }
+    })
+  } catch (error) {
+    console.error('获取麦克风失败:', error)
+    if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+      ElMessage.error('麦克风权限被拒绝，请在浏览器地址栏左侧点击图标允许麦克风访问')
+    } else if (error.name === 'NotFoundError') {
+      ElMessage.error('未找到麦克风设备，请检查麦克风是否正确连接')
+    } else {
+      ElMessage.error('无法访问麦克风: ' + error.message)
     }
+    return
   }
-  
-  if (isRecording.value) {
-    recognition.stop()
-    isRecording.value = false
-  } else {
-    try {
-      recognition.start()
-      isRecording.value = true
-      ElMessage.info('请开始说话...')
-    } catch (e) {
-      ElMessage.error('启动语音识别失败')
+
+  try {
+    audioContext = new (window.AudioContext || window.webkitAudioContext)()
+    sourceNode = audioContext.createMediaStreamSource(mediaStream)
+    processorNode = audioContext.createScriptProcessor(4096, 1, 1)
+    audioChunks = []
+
+    processorNode.onaudioprocess = (event) => {
+      const channelData = event.inputBuffer.getChannelData(0)
+      audioChunks.push(new Float32Array(channelData))
     }
+
+    sourceNode.connect(processorNode)
+    processorNode.connect(audioContext.destination)
+
+    isRecording.value = true
+    ElMessage.success('开始录音，请说话，说完后点击停止按钮')
+  } catch (error) {
+    console.error('初始化录音失败:', error)
+    ElMessage.error('初始化录音失败')
+    cleanupAudioResources()
   }
+}
+
+const stopVoiceRecording = async () => {
+  isRecording.value = false
+  const sampleRate = audioContext ? audioContext.sampleRate : 44100
+  cleanupAudioResources()
+
+  if (audioChunks.length === 0) {
+    ElMessage.warning('未捕获到音频数据')
+    return
+  }
+
+  const totalLength = audioChunks.reduce((acc, chunk) => acc + chunk.length, 0)
+  if (totalLength < sampleRate * 0.3) {
+    ElMessage.warning('录音时间太短，请说长一些')
+    audioChunks = []
+    return
+  }
+
+  // 合并音频数据
+  const mergedData = new Float32Array(totalLength)
+  let offset = 0
+  for (const chunk of audioChunks) {
+    mergedData.set(chunk, offset)
+    offset += chunk.length
+  }
+  audioChunks = []
+
+  // 降采样到 16kHz
+  const targetSampleRate = 16000
+  const downsampled = downsampleBuffer(mergedData, sampleRate, targetSampleRate)
+
+  // 转换为 WAV
+  const wavBlob = createWavBlob(downsampled, targetSampleRate)
+
+  // 发送到后端识别
+  isProcessing.value = true
+  try {
+    const result = await recognizeSpeech(wavBlob)
+    if (result.code === 200 && result.data?.text) {
+      inputMessage.value = inputMessage.value
+        ? inputMessage.value + result.data.text
+        : result.data.text
+      ElMessage.success('语音识别完成')
+    } else {
+      ElMessage.warning(result.message || '未识别到语音内容')
+    }
+  } catch (error) {
+    console.error('语音识别请求失败:', error)
+    ElMessage.error('语音识别失败: ' + (error.message || '请检查 AI 服务是否正常运行'))
+  } finally {
+    isProcessing.value = false
+  }
+}
+
+const downsampleBuffer = (buffer, fromRate, toRate) => {
+  if (fromRate === toRate) return buffer
+  if (fromRate < toRate) return buffer
+  const ratio = fromRate / toRate
+  const newLength = Math.round(buffer.length / ratio)
+  const result = new Float32Array(newLength)
+  for (let i = 0; i < newLength; i++) {
+    const srcPos = i * ratio
+    const srcIndex = Math.floor(srcPos)
+    const fraction = srcPos - srcIndex
+    result[i] = srcIndex + 1 < buffer.length
+      ? buffer[srcIndex] * (1 - fraction) + buffer[srcIndex + 1] * fraction
+      : buffer[srcIndex] || 0
+  }
+  return result
+}
+
+const createWavBlob = (samples, sampleRate) => {
+  const bitsPerSample = 16
+  const dataSize = samples.length * 2
+  const buffer = new ArrayBuffer(44 + dataSize)
+  const view = new DataView(buffer)
+
+  const writeStr = (offset, str) => {
+    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i))
+  }
+
+  writeStr(0, 'RIFF')
+  view.setUint32(4, 36 + dataSize, true)
+  writeStr(8, 'WAVE')
+  writeStr(12, 'fmt ')
+  view.setUint32(16, 16, true)
+  view.setUint16(20, 1, true)
+  view.setUint16(22, 1, true)
+  view.setUint32(24, sampleRate, true)
+  view.setUint32(28, sampleRate * 2, true)
+  view.setUint16(32, 2, true)
+  view.setUint16(34, bitsPerSample, true)
+  writeStr(36, 'data')
+  view.setUint32(40, dataSize, true)
+
+  let writeOffset = 44
+  for (let i = 0; i < samples.length; i++) {
+    const s = Math.max(-1, Math.min(1, samples[i]))
+    view.setInt16(writeOffset, s < 0 ? s * 0x8000 : s * 0x7FFF, true)
+    writeOffset += 2
+  }
+
+  return new Blob([buffer], { type: 'audio/wav' })
+}
+
+const cleanupAudioResources = () => {
+  if (processorNode) { try { processorNode.disconnect() } catch (e) { /* */ } processorNode = null }
+  if (sourceNode) { try { sourceNode.disconnect() } catch (e) { /* */ } sourceNode = null }
+  if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null }
+  if (audioContext && audioContext.state !== 'closed') { try { audioContext.close() } catch (e) { /* */ } audioContext = null }
 }
 
 onUnmounted(() => {
-  if (recognition) {
-    recognition.stop()
-  }
+  cleanupAudioResources()
+  audioChunks = []
 })
 
 const quickReplies = [

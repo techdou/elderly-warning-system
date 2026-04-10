@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
-from app.api import risk_assessment, health_analysis, model_management
+from app.api import risk_assessment, health_analysis, model_management, speech
 from app.core.config import settings
 
 
@@ -16,6 +16,10 @@ async def lifespan(app: FastAPI):
     from app.services.model_service import ModelService
     ModelService.load_models()
     print("AI 模型加载完成")
+    # 加载语音识别模型
+    from app.services.speech_service import init_model as init_speech_model
+    init_speech_model()
+    print("语音识别模型加载完成")
     yield
     # 关闭时清理资源
     print("AI 服务关闭")
@@ -31,7 +35,7 @@ app = FastAPI(
 # CORS 配置
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:8080", "http://localhost:5173"],
+    allow_origins=["http://localhost:8080", "http://localhost:8081", "http://localhost:5173"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -41,6 +45,7 @@ app.add_middleware(
 app.include_router(risk_assessment.router, prefix="/api/ai", tags=["风险评估"])
 app.include_router(health_analysis.router, prefix="/api/ai", tags=["健康分析"])
 app.include_router(model_management.router, prefix="/api/ai", tags=["模型管理"])
+app.include_router(speech.router, prefix="/api/ai", tags=["语音识别"])
 
 
 @app.get("/")

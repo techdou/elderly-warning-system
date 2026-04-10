@@ -273,6 +273,7 @@ import { Promotion, Warning, InfoFilled, SuccessFilled, DataAnalysis } from '@el
 import { assessRisk, analyzeTrend, getHealthReport, saveRiskReport } from '@/api/ai'
 import { addFollowupTask } from '@/api/followup'
 import { getGridElderlyList } from '@/api/elderly'
+import { useUserStore } from '@/store/user'
 
 const route = useRoute()
 const router = useRouter()
@@ -492,8 +493,11 @@ const handleCreateTask = async () => {
       const planTime = new Date()
       planTime.setDate(planTime.getDate() + (assessResult.value?.riskLevel === 'high' ? 1 : 7)) // 高风险1天内，其他7天内
       
+      // 从用户store获取当前登录用户ID作为workerId
+      const userStore = useUserStore()
       await addFollowupTask({
         elderlyId: selectedElderly.value.id,
+        workerId: userStore.userInfo?.id || userStore.userId,
         taskType: taskType,
         taskSource: 3, // AI评估触发
         planTime: planTime.toISOString().slice(0, 16).replace('T', ' '),

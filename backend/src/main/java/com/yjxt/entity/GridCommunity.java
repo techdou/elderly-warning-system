@@ -12,6 +12,11 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 @TableName("grid_community")
 public class GridCommunity extends BaseEntity {
+
+    /**
+     * 父级网格ID
+     */
+    private Long parentId;
     
     /**
      * 网格名称

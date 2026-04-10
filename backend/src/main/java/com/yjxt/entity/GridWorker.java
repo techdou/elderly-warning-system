@@ -47,6 +47,11 @@ public class GridWorker extends BaseEntity {
     private String qualification;
     
     /**
+     * 网格员级别（1-社区级管理员，2-小区级网格员）
+     */
+    private Integer workerLevel;
+    
+    /**
      * 状态（0-离职，1-在职）
      */
     private Integer status;

@@ -1,5 +1,6 @@
 package com.yjxt.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.yjxt.common.BaseEntity;
 import lombok.Data;
@@ -94,4 +95,20 @@ public class AlertEvent extends BaseEntity {
      * 关闭原因
      */
     private String closeReason;
+
+    /**
+     * 预警来源（system-系统自动，grid_report-网格员上报）
+     */
+    private String alertSource;
+
+    /**
+     * 上报网格员ID（来源为 grid_report 时关联）
+     */
+    private Long reportWorkerId;
+
+    /**
+     * 老年人姓名（非数据库字段）
+     */
+    @TableField(exist = false)
+    private String elderlyName;
 }

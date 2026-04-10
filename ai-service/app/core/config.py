@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     DB_HOST: str = "localhost"
     DB_PORT: int = 3306
     DB_USER: str = "root"
-    DB_PASSWORD: str = "123456"
+    DB_PASSWORD: str = "change_me"
     DB_NAME: str = "yjxt"
     
     # 模型配置
@@ -24,7 +24,15 @@ class Settings(BaseSettings):
     
     @property
     def DATABASE_URL(self) -> str:
-        return f"mysql+pymysql://{self.DB_USER}:{self.DB_PASSWORD}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
+        # MySQL 8+ 连接字符串，PyMySQL 1.0+ 自动支持 caching_sha2_password（需要cryptography包）
+        return f"mysql+pymysql://{self.DB_USER}:{self.DB_PASSWORD}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}?charset=utf8mb4"
+
+    @property
+    def DB_CONNECT_ARGS(self) -> dict:
+        """数据库连接参数"""
+        return {
+            'connect_timeout': 10
+        }
     
     class Config:
         env_file = ".env"

@@ -7,6 +7,11 @@
 
       <!-- 标签页 -->
       <el-tabs v-model="activeTab" @tab-change="handleTabChange">
+        <el-tab-pane label="待分配" name="unassigned">
+          <template #label>
+            <span>待分配 <el-badge :value="unassignedCount" :hidden="unassignedCount === 0" class="tab-badge" /></span>
+          </template>
+        </el-tab-pane>
         <el-tab-pane label="待处理" name="pending">
           <template #label>
             <span>待处理 <el-badge :value="pendingCount" :hidden="pendingCount === 0" class="tab-badge" /></span>
@@ -134,14 +139,15 @@ import { ElMessage } from 'element-plus'
 import { Microphone, VideoPause } from '@element-plus/icons-vue'
 import { getConsultationList, replyConsultation, completeConsultation, getConsultationMessages } from '@/api/consultation'
 
-const activeTab = ref('pending')
+const activeTab = ref('unassigned')
 const pendingCount = ref(0)
+const unassignedCount = ref(0)
 const loading = ref(false)
 
 const queryParams = reactive({
   current: 1,
   size: 10,
-  status: 'pending'
+  status: 'unassigned'
 })
 
 const total = ref(0)
@@ -262,9 +268,10 @@ const stopRecording = () => {
 
 // 状态映射：前端标签名 -> 后端状态码
 const statusMap = {
-  'pending': 1,    // 待处理（进行中但未回复）
-  'processing': 1, // 处理中
-  'completed': 2   // 已完成
+  'unassigned': 0,  // 待分配
+  'pending': 1,     // 待处理（进行中但未回复）
+  'processing': 1,  // 处理中
+  'completed': 2    // 已完成
 }
 
 // 计算年龄
@@ -307,6 +314,11 @@ const getList = async () => {
     if (res.data?.pendingCount !== undefined) {
       pendingCount.value = res.data.pendingCount
     }
+    
+    // 获取待分配数量
+    if (res.data?.unassignedCount !== undefined) {
+      unassignedCount.value = res.data.unassignedCount
+    }
   } catch (error) {
     console.error('获取问诊列表失败:', error)
   } finally {
@@ -342,7 +354,10 @@ const useQuickReply = (reply) => {
 const handleSendReply = async () => {
   await replyFormRef.value.validate()
   try {
-    await replyConsultation(currentItem.value.id, { content: replyForm.content })
+    await replyConsultation(currentItem.value.id, { 
+      content: replyForm.content,
+      senderType: 2 // 医生发送
+    })
     ElMessage.success('回复已发送')
     replyDialogVisible.value = false
     getList()

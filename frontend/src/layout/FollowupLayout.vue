@@ -1,8 +1,8 @@
 <template>
   <div class="layout-container">
-    <Sidebar :menu-list="menuList" title="随访人员端" short-title="随访" />
-    <div class="main-container">
-      <Header profile-path="/followup/profile" />
+    <Sidebar :menu-list="menuList" title="随访人员端" short-title="随访" :is-collapse="isCollapse" />
+    <div class="main-container" :class="{ collapsed: isCollapse }">
+      <Header profile-path="/followup/profile" :is-collapse="isCollapse" @toggle-collapse="isCollapse = !isCollapse" />
       <div class="content">
         <router-view v-slot="{ Component, route }">
           <transition name="fade" mode="out-in">
@@ -15,8 +15,11 @@
 </template>
 
 <script setup>
+import { ref } from 'vue'
 import Sidebar from './components/Sidebar.vue'
 import Header from './components/Header.vue'
+
+const isCollapse = ref(false)
 
 const menuList = [
   {
@@ -37,6 +40,11 @@ const menuList = [
     path: '/followup/risk',
     title: 'AI风险评估',
     icon: 'Monitor'
+  },
+  {
+    path: '/followup/mental',
+    title: '精神状态监测',
+    icon: 'Warning'
   },
   {
     path: '/followup/alert',
@@ -72,25 +80,30 @@ const menuList = [
 }
 
 .main-container {
-  margin-left: 220px;
+  margin-left: var(--sidebar-width);
   flex: 1;
   display: flex;
   flex-direction: column;
-  
+  transition: margin-left 0.25s ease;
+  min-width: 0;
+
+  &.collapsed { margin-left: 64px; }
+
   .content {
-    padding: 20px;
+    padding: 24px;
     flex: 1;
-    background-color: #f5f7fa;
+    background-color: var(--bg-base);
   }
 }
 
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 0.2s ease;
+  transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+  transform: translateY(6px);
 }
 </style>

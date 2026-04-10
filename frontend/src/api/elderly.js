@@ -44,11 +44,17 @@ export function deleteElderly(id) {
 }
 
 // 绑定家属
-export function bindFamily(elderlyId, familyUserId, relationship) {
+export function bindFamily(elderlyId, familyUserId, relationship, authScope = {}) {
   return request({
     url: `/elderly/${elderlyId}/bindFamily`,
     method: 'post',
-    data: { familyUserId, relationship }
+    data: {
+      familyUserId,
+      relationship,
+      canFillReport: authScope.canFillReport ?? 1,
+      canReceiveAlert: authScope.canReceiveAlert ?? 1,
+      canViewMedicalOrder: authScope.canViewMedicalOrder ?? 1
+    }
   })
 }
 
@@ -109,6 +115,15 @@ export function bindElderlyByIdCard(data) {
   return request({
     url: '/elderly/bindByIdCard',
     method: 'post',
+    data
+  })
+}
+
+// 更新监护人授权范围
+export function updateFamilyAuthScope(elderlyId, familyUserId, data) {
+  return request({
+    url: `/elderly/${elderlyId}/family/${familyUserId}/auth`,
+    method: 'put',
     data
   })
 }

@@ -59,6 +59,14 @@ public class FollowupController {
      */
     @PostMapping("/task")
     public Result<Void> addTask(@RequestBody FollowupTask task) {
+        // 如果没有传递workerId，使用当前登录用户ID
+        if (task.getWorkerId() == null) {
+            Long currentUserId = SecurityUtils.getCurrentUserId();
+            if (currentUserId == null) {
+                return Result.error("无法获取当前用户信息，请重新登录");
+            }
+            task.setWorkerId(currentUserId);
+        }
         followupService.addTask(task);
         return Result.success();
     }

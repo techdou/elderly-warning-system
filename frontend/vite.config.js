@@ -26,8 +26,13 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
+      // 语音识别直接转发到 Python AI 服务（避免 Java 转发二进制数据）
+      '/api/ai/speech': {
+        target: 'http://localhost:8010',
+        changeOrigin: true
+      },
       '/api': {
-        target: 'http://localhost:8080',
+        target: 'http://localhost:8081',
         changeOrigin: true
       }
     }

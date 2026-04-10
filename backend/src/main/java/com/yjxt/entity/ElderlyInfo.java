@@ -50,6 +50,11 @@ public class ElderlyInfo extends BaseEntity {
      * 所属社区ID
      */
     private Long communityId;
+
+    /**
+     * 所属小网格ID（社区-小区-楼栋三级中的最小单元）
+     */
+    private Long smallGridId;
     
     /**
      * 详细地址
@@ -70,6 +75,36 @@ public class ElderlyInfo extends BaseEntity {
      * 是否重点人群（0-否，1-是）
      */
     private Integer keyPerson;
+    
+    /**
+     * 人员类型（elderly-普通老年人，mental_disorder-精神障碍患者）
+     */
+    private String personType;
+    
+    /**
+     * 精神疾病类型（schizophrenia-精神分裂症，bipolar-双相情感障碍，paranoid-偏执性精神病，epilepsy-癫痫所致精神障碍，retardation-精神发育迟滞）
+     */
+    private String mentalDisease;
+    
+    /**
+     * 病情严重程度（1-轻度，2-中度，3-重度）
+     */
+    private Integer severityLevel;
+    
+    /**
+     * 危险性等级（0-5级，按国家规范）
+     */
+    private Integer riskLevel;
+    
+    /**
+     * 是否需要监护人（0-否，1-是）
+     */
+    private Integer needGuardian;
+    
+    /**
+     * 自理能力评估（1-完全自理，2-部分自理，3-不能自理）
+     */
+    private Integer selfCareAbility;
     
     /**
      * 头像URL
@@ -123,4 +158,10 @@ public class ElderlyInfo extends BaseEntity {
      */
     @TableField(exist = false)
     private String communityName;
+
+    /**
+     * 小网格名称（关联查询）
+     */
+    @TableField(exist = false)
+    private String smallGridName;
 }

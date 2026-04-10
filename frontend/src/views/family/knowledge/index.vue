@@ -164,6 +164,66 @@ const getList = async (reset = false) => {
         publishDate: '2026-01-08',
         views: 423,
         cover: ''
+      },
+      {
+        id: 7,
+        title: '高血压患者用药指导',
+        summary: '高血压患者需要长期服药，本文介绍常用降压药物的使用方法、注意事项和副作用...',
+        category: 'hypertension',
+        author: '王医生',
+        publishDate: '2026-01-05',
+        views: 389,
+        cover: ''
+      },
+      {
+        id: 8,
+        title: '糖尿病患者饮食指导',
+        summary: '糖尿病患者的饮食管理是控制血糖的关键，本文介绍糖尿病患者的饮食原则和食物选择...',
+        category: 'diabetes',
+        author: '营养师张',
+        publishDate: '2026-01-03',
+        views: 356,
+        cover: ''
+      },
+      {
+        id: 9,
+        title: '老年人康复锻炼建议',
+        summary: '老年人适当的康复锻炼可以提高生活质量，本文介绍适合老年人的康复锻炼方法...',
+        category: 'exercise',
+        author: '陈医生',
+        publishDate: '2025-12-30',
+        views: 324,
+        cover: ''
+      },
+      {
+        id: 10,
+        title: '慢性病风险预防提示',
+        summary: '慢性病的预防胜于治疗，本文介绍慢性病的风险因素和预防措施...',
+        category: 'diet',
+        author: '李医生',
+        publishDate: '2025-12-28',
+        views: 298,
+        cover: ''
+      },
+      {
+        id: 11,
+        title: '老年人用药安全指南',
+        summary: '老年人用药需要特别注意安全，本文介绍老年人用药的基本原则和注意事项...',
+        category: 'mental',
+        author: '张医生',
+        publishDate: '2025-12-25',
+        views: 276,
+        cover: ''
+      },
+      {
+        id: 12,
+        title: '心血管疾病预防与保健',
+        summary: '心血管疾病是老年人的常见疾病，本文介绍心血管疾病的预防和保健措施...',
+        category: 'coronary',
+        author: '王医生',
+        publishDate: '2025-12-20',
+        views: 254,
+        cover: ''
       }
     ]
     

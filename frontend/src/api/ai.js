@@ -236,3 +236,60 @@ export function saveRiskReport(data) {
     data
   })
 }
+
+// =====================================================
+// 语音识别 API
+// =====================================================
+
+/**
+ * 语音识别 - 将音频转为文字
+ * @param {Blob} audioBlob WAV 格式音频 Blob
+ * @returns {Promise<{code: number, message: string, data: {text: string}}>}
+ */
+export async function recognizeSpeech(audioBlob) {
+  const formData = new FormData()
+  formData.append('audio', audioBlob, 'recording.wav')
+
+  // 使用 fetch 直接发送，避免 axios 的 Content-Type 冲突
+  const response = await fetch('/api/ai/speech/recognize', {
+    method: 'POST',
+    body: formData
+  })
+
+  // 先检查响应状态
+  if (!response.ok) {
+    // 尝试解析错误信息
+    let errorMessage = '语音识别请求失败'
+    try {
+      const errorData = await response.json()
+      errorMessage = errorData.message || errorMessage
+    } catch (e) {
+      // 如果响应不是 JSON，使用状态文本
+      errorMessage = response.statusText || `HTTP ${response.status}`
+    }
+    throw new Error(errorMessage)
+  }
+
+  // 检查响应是否为空
+  const text = await response.text()
+  if (!text || text.trim() === '') {
+    throw new Error('服务器返回空响应')
+  }
+
+  // 解析 JSON
+  try {
+    return JSON.parse(text)
+  } catch (e) {
+    throw new Error('服务器响应格式错误')
+  }
+}
+
+/**
+ * 获取语音识别服务状态
+ */
+export function getSpeechStatus() {
+  return request({
+    url: '/ai/speech/status',
+    method: 'get'
+  })
+}

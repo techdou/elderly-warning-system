@@ -1,1 +1,0 @@
-import{aG as e}from"./index-D7BAsbay.js";function n(){return e({url:"/contact/contacts",method:"get"})}function o(t,s){return e({url:"/contact/messages",method:"get",params:{contactId:t,elderlyId:s}})}function r(t){return e({url:"/contact/send",method:"post",data:t})}export{o as a,n as g,r as s};

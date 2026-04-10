@@ -1,6 +1,9 @@
 # IDE/Editor
 .cursor/
 .qoder/
+.idea/
+.vscode/
+.claude/
 
 # Docs
 文档.md
@@ -8,11 +11,21 @@
 
 # Dependencies
 node_modules/
+frontend/node_modules/
 
 # Build outputs
 backend/target/
+frontend/dist/
+
+# Local runtimes
+backend/.jdk21/
+.venv/
+tools/jdk-21/
+tools/maven/
+tools/downloads/
 
 # Python
 __pycache__/
 *.pyc
 .env
+ai-service/.env

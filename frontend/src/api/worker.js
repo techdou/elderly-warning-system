@@ -67,3 +67,12 @@ export function assignElderly(id, elderlyIds) {
     data: { elderlyIds }
   })
 }
+
+// 获取下级网格员列表（社区管理员用）
+export function getSubWorkers(params) {
+  return request({
+    url: '/worker/sub-workers',
+    method: 'get',
+    params
+  })
+}

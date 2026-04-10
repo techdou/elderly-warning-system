@@ -15,6 +15,12 @@
         <el-form-item label="姓名">
           <el-input v-model="queryParams.name" placeholder="请输入姓名" clearable />
         </el-form-item>
+        <el-form-item label="网格员级别">
+          <el-select v-model="queryParams.workerLevel" placeholder="全部" clearable style="width: 150px;">
+            <el-option label="社区级管理员" :value="1" />
+            <el-option label="小区级网格员" :value="2" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="所属网格">
           <el-select v-model="queryParams.communityId" placeholder="请选择" clearable style="width: 200px;">
             <el-option v-for="item in communityList" :key="item.id" :label="item.name" :value="item.id" />
@@ -35,6 +41,13 @@
       <!-- 列表 -->
       <el-table :data="workerList" v-loading="loading" border>
         <el-table-column prop="realName" label="姓名" width="100" />
+        <el-table-column prop="workerLevel" label="网格员级别" width="120" align="center">
+          <template #default="{ row }">
+            <el-tag :type="row.workerLevel === 1 ? 'primary' : 'success'" size="small">
+              {{ row.workerLevel === 1 ? '社区级管理员' : '小区级网格员' }}
+            </el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="phone" label="联系电话" width="120" />
         <el-table-column prop="communityName" label="负责网格" min-width="150" />
         <el-table-column prop="elderlyCount" label="管辖老人数" width="100" />
@@ -77,6 +90,12 @@
         <el-form-item label="联系电话">
           <el-input v-model="form.phone" disabled placeholder="选择用户后自动填充" />
         </el-form-item>
+        <el-form-item label="网格员级别" prop="workerLevel">
+          <el-select v-model="form.workerLevel" placeholder="请选择网格员级别" style="width: 100%;">
+            <el-option label="社区级管理员" :value="1" />
+            <el-option label="小区级网格员" :value="2" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="负责网格" prop="communityId">
           <el-select v-model="form.communityId" placeholder="请选择网格" style="width: 100%;">
             <el-option v-for="item in communityList" :key="item.id" :label="item.name" :value="item.id" />
@@ -87,8 +106,8 @@
         </el-form-item>
         <el-form-item label="状态">
           <el-radio-group v-model="form.status">
-            <el-radio :label="1">在职</el-radio>
-            <el-radio :label="0">离职</el-radio>
+            <el-radio :value="1">在职</el-radio>
+            <el-radio :value="0">离职</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>
@@ -146,6 +165,7 @@ const queryParams = reactive({
   pageNum: 1,
   pageSize: 10,
   name: '',
+  workerLevel: null,
   communityId: null,
   status: null
 })
@@ -164,6 +184,7 @@ const form = reactive({
   userId: null,
   realName: '',
   phone: '',
+  workerLevel: 2,
   communityId: null,
   entryDate: '',
   status: 1
@@ -171,6 +192,7 @@ const form = reactive({
 
 const rules = {
   userId: [{ required: true, message: '请选择关联用户', trigger: 'change' }],
+  workerLevel: [{ required: true, message: '请选择网格员级别', trigger: 'change' }],
   communityId: [{ required: true, message: '请选择负责网格', trigger: 'change' }],
   entryDate: [{ required: true, message: '请选择入职日期', trigger: 'change' }]
 }
@@ -219,6 +241,7 @@ const handleSearch = () => {
 
 const handleReset = () => {
   queryParams.name = ''
+  queryParams.workerLevel = null
   queryParams.communityId = null
   queryParams.status = null
   handleSearch()
@@ -229,6 +252,7 @@ const resetForm = () => {
   form.userId = null
   form.realName = ''
   form.phone = ''
+  form.workerLevel = 2
   form.communityId = null
   form.entryDate = ''
   form.status = 1
@@ -253,6 +277,7 @@ const handleEdit = (row) => {
   form.userId = row.userId
   form.realName = row.realName
   form.phone = row.phone
+  form.workerLevel = row.workerLevel || 2
   form.communityId = row.communityId
   form.entryDate = row.entryDate
   form.status = row.status
@@ -264,6 +289,7 @@ const handleSubmit = async () => {
   try {
     const submitData = {
       userId: form.userId,
+      workerLevel: form.workerLevel,
       communityId: form.communityId,
       entryDate: form.entryDate,
       status: form.status
