@@ -52,8 +52,8 @@ const followupRoutes = [
     redirect: '/followup/elderly',
     meta: { title: '随访人员端', roles: ['followup'] },
     children: [
-      { path: 'elderly', name: 'GridElderly', component: () => import('@/views/followup/elderly/index.vue'), meta: { title: '网格老年人' } },
-      { path: 'elderly/:id', name: 'GridElderlyDetail', component: () => import('@/views/followup/elderly/detail.vue'), meta: { title: '老年人详情' } },
+      { path: 'elderly', name: 'FollowupElderly', component: () => import('@/views/followup/elderly/index.vue'), meta: { title: '网格老年人' } },
+      { path: 'elderly/:id', name: 'FollowupElderlyDetail', component: () => import('@/views/followup/elderly/detail.vue'), meta: { title: '老年人详情' } },
       { path: 'task', name: 'FollowupTask', component: () => import('@/views/followup/task/index.vue'), meta: { title: '随访任务' } },
       { path: 'task/collect/:id', name: 'DataCollect', component: () => import('@/views/followup/task/collect.vue'), meta: { title: '数据采集' } },
       { path: 'risk', name: 'RiskAssess', component: () => import('@/views/followup/risk/index.vue'), meta: { title: 'AI风险评估' } },

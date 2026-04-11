@@ -10,6 +10,11 @@ set "JAVA_VER="
 
 cd /d "%ROOT%"
 
+if exist "%ROOT%.env.local.bat" (
+    echo [INFO] 加载项目本地环境 .env.local.bat ...
+    call "%ROOT%.env.local.bat"
+)
+
 echo.
 echo  ==========================================
 echo   老年人慢性病监测预警系统  v2.0
@@ -23,6 +28,13 @@ echo.
 
 echo [INFO] 准备 Java 21 ...
 if exist "%JAVA_HOME%\bin\java.exe" set "JAVA_CMD=%JAVA_HOME%\bin\java.exe"
+
+if not defined JAVA_CMD (
+    if exist "%ROOT%backend\.jdk21\bin\java.exe" (
+        set "JAVA_HOME=%ROOT%backend\.jdk21"
+        set "JAVA_CMD=%JAVA_HOME%\bin\java.exe"
+    )
+)
 
 if not defined JAVA_CMD (
     if exist "%ROOT%tools\jdk-21\bin\java.exe" (
@@ -67,7 +79,7 @@ for /f "tokens=1 delims=." %%m in ("!JAVA_VER!") do set "JAVA_VER=%%m"
 
 if not "!JAVA_VER!"=="21" (
     echo [ ERR] 当前 Java 版本为 !JAVA_VER!，本项目需要 Java 21
-    echo       请安装 JDK 21 并设置 JAVA_HOME，或放到 tools\jdk-21
+    echo       请安装 JDK 21 并设置 JAVA_HOME，或放到 backend\.jdk21 / tools\jdk-21
     goto :error_exit
 )
 
@@ -79,9 +91,14 @@ if defined JAVA_HOME (
 echo [  OK] Java Version=!JAVA_VER!
 
 echo [INFO] 检查基础命令 ...
+if exist "%ROOT%tools\maven\bin\mvn.cmd" (
+    set "MAVEN_HOME=%ROOT%tools\maven"
+    set "PATH=%MAVEN_HOME%\bin;%PATH%"
+)
+
 where mvn >nul 2>&1
 if !errorlevel! neq 0 (
-    echo [ ERR] 未找到 mvn，请先安装 Maven 并配置 PATH
+    echo [ ERR] 未找到 mvn，请先安装 Maven 并配置 PATH，或放到 tools\maven
     goto :error_exit
 )
 where npm >nul 2>&1
