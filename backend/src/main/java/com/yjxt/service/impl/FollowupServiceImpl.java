@@ -1,6 +1,7 @@
 package com.yjxt.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yjxt.entity.FollowupRecord;
 import com.yjxt.entity.FollowupTask;
@@ -106,6 +107,9 @@ public class FollowupServiceImpl implements FollowupService {
             record.setElderlyId(task.getElderlyId());
             record.setWorkerId(task.getWorkerId());
             record.setFollowupTime(LocalDateTime.now());
+            if (record.getFollowupMethod() == null) {
+                record.setFollowupMethod(2); // 默认上门随访
+            }
             recordMapper.insert(record);
         }
     }
@@ -221,13 +225,8 @@ public class FollowupServiceImpl implements FollowupService {
     @Override
     public Page<HomeService> getHomeServicePage(Page<HomeService> page, Long workerId, Long elderlyId,
                                                   String elderlyName, Integer serviceType, Integer status) {
-        LambdaQueryWrapper<HomeService> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(workerId != null, HomeService::getWorkerId, workerId)
-               .eq(elderlyId != null, HomeService::getElderlyId, elderlyId)
-               .eq(serviceType != null, HomeService::getServiceType, serviceType)
-               .eq(status != null, HomeService::getStatus, status)
-               .orderByDesc(HomeService::getPlanTime);
-        return homeServiceMapper.selectPage(page, wrapper);
+        IPage<HomeService> result = homeServiceMapper.selectHomeServicePage(page, workerId, elderlyId, elderlyName, serviceType, status);
+        return (Page<HomeService>) result;
     }
     
     @Override

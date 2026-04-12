@@ -1,0 +1,7 @@
+{
+  "tool_name": "Bash",
+  "tool_input_preview": "{\"command\":\"git -C \\\"/e/JavaProject/warning-system\\\" push origin master\",\"timeout\":120000,\"description\":\"Push commit to GitHub\",\"run_in_background\":false,\"dangerouslyDisableSandbox\":false}",
+  "error": "Exit code 128\nfatal: unable to access 'https://github.com/techdou/elderly-warning-system.git/': Failed to connect to github.com port 443 via 127.0.0.1 after 2098 ms: Could not connect to server",
+  "timestamp": "2026-04-11T05:39:58.595Z",
+  "retry_count": 1
+}

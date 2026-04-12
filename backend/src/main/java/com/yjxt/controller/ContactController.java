@@ -88,13 +88,17 @@ public class ContactController {
                           .eq(FamilyBinding::getStatus, 1)
                           .eq(FamilyBinding::getDeleted, 0);
             List<FamilyBinding> bindings = familyBindingMapper.selectList(bindingWrapper);
-            
+
+            // 收集已处理的 elderlyId，避免重复
+            java.util.Set<Long> processedElderlyIds = new java.util.HashSet<>();
+
             for (FamilyBinding binding : bindings) {
+                processedElderlyIds.add(binding.getElderlyId());
                 ElderlyInfo elderly = elderlyInfoMapper.selectById(binding.getElderlyId());
                 if (elderly != null) {
                     SysUser workerUser = null;
                     Long workerUserId = null;
-                    
+
                     // 优先通过 grid_worker_id 查找随访人员
                     if (elderly.getGridWorkerId() != null) {
                         GridWorker worker = gridWorkerMapper.selectById(elderly.getGridWorkerId());
@@ -103,7 +107,7 @@ public class ContactController {
                             workerUserId = worker.getUserId();
                         }
                     }
-                    
+
                     // 如果没有 grid_worker_id，尝试通过 create_by 查找随访人员
                     if (workerUser == null && elderly.getCreateBy() != null) {
                         SysUser creator = sysUserMapper.selectById(elderly.getCreateBy());
@@ -112,7 +116,7 @@ public class ContactController {
                             workerUserId = creator.getId();
                         }
                     }
-                    
+
                     if (workerUser != null) {
                         Map<String, Object> contact = new HashMap<>();
                         contact.put("id", workerUserId);
@@ -123,6 +127,35 @@ public class ContactController {
                         contact.put("elderlyRisk", getElderlyRisk(elderly.getId()));
                         contact.put("unread", getUnreadCount(userId, workerUserId, elderly.getId()));
                         result.add(contact);
+                    }
+                }
+            }
+
+            // 补充：从消息记录中查找和随访员有过沟通但尚未绑定的老人
+            LambdaQueryWrapper<ContactMessage> msgWrapper = new LambdaQueryWrapper<>();
+            msgWrapper.eq(ContactMessage::getReceiverId, userId)
+                      .eq(ContactMessage::getDeleted, 0)
+                      .isNotNull(ContactMessage::getElderlyId);
+            List<ContactMessage> incomingMessages = contactMessageMapper.selectList(msgWrapper);
+
+            for (ContactMessage msg : incomingMessages) {
+                Long elderlyId = msg.getElderlyId();
+                if (elderlyId != null && !processedElderlyIds.contains(elderlyId)) {
+                    processedElderlyIds.add(elderlyId);
+                    ElderlyInfo elderly = elderlyInfoMapper.selectById(elderlyId);
+                    if (elderly != null) {
+                        SysUser workerUser = sysUserMapper.selectById(msg.getSenderId());
+                        if (workerUser != null) {
+                            Map<String, Object> contact = new HashMap<>();
+                            contact.put("id", msg.getSenderId());
+                            contact.put("name", workerUser.getRealName());
+                            contact.put("phone", workerUser.getPhone());
+                            contact.put("elderlyId", elderly.getId());
+                            contact.put("elderlyName", elderly.getName());
+                            contact.put("elderlyRisk", getElderlyRisk(elderly.getId()));
+                            contact.put("unread", getUnreadCount(userId, msg.getSenderId(), elderly.getId()));
+                            result.add(contact);
+                        }
                     }
                 }
             }

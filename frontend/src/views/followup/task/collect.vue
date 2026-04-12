@@ -62,7 +62,19 @@
         </el-row>
         
         <el-divider content-position="left">随访评估</el-divider>
-        
+
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="随访方式" prop="followupMethod">
+              <el-radio-group v-model="formData.followupMethod">
+                <el-radio :value="1">电话</el-radio>
+                <el-radio :value="2">上门</el-radio>
+                <el-radio :value="3">视频</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="健康状况">
@@ -162,6 +174,7 @@ const formData = reactive({
   bloodSugar: null,
   bloodSugarType: 1,
   temperature: null,
+  followupMethod: 2,
   healthStatus: 1,
   medicationCompliance: 1,
   lifestyleStatus: 1,
@@ -203,6 +216,7 @@ const handleSubmit = async () => {
     // 2. 如果有任务ID，完成随访任务
     if (taskId.value) {
       await completeFollowupTask(taskId.value, {
+        followupMethod: formData.followupMethod,
         healthStatus: formData.healthStatus,
         medicationCompliance: formData.medicationCompliance,
         lifestyleStatus: formData.lifestyleStatus,

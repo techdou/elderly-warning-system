@@ -1,6 +1,7 @@
 package com.yjxt.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yjxt.entity.HomeService;
 import org.apache.ibatis.annotations.Mapper;
@@ -58,4 +59,14 @@ public interface HomeServiceMapper extends BaseMapper<HomeService> {
      */
     @Select("SELECT COUNT(*) FROM home_service WHERE worker_id = #{workerId} AND deleted = 0")
     Integer countByWorkerId(@Param("workerId") Long workerId);
+
+    /**
+     * 分页查询上门服务列表（带关联信息）
+     */
+    IPage<HomeService> selectHomeServicePage(IPage<HomeService> page,
+                                              @Param("workerId") Long workerId,
+                                              @Param("elderlyId") Long elderlyId,
+                                              @Param("elderlyName") String elderlyName,
+                                              @Param("serviceType") Integer serviceType,
+                                              @Param("status") Integer status);
 }

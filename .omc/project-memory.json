@@ -1,0 +1,325 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1775876102744,
+  "projectRoot": "e:\\JavaProject\\warning-system",
+  "techStack": {
+    "languages": [],
+    "frameworks": [],
+    "packageManager": null,
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": null,
+    "testCommand": null,
+    "lintCommand": null,
+    "devCommand": null,
+    "scripts": {}
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [
+      "docs"
+    ],
+    "gitBranches": {
+      "defaultBranch": "master",
+      "branchingStrategy": null
+    }
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "ai-service": {
+      "path": "ai-service",
+      "purpose": null,
+      "fileCount": 6,
+      "lastAccessed": 1775876102709,
+      "keyFiles": [
+        "diagnose_speech.py",
+        "main.py",
+        "requirements.txt",
+        "test_db.py"
+      ]
+    },
+    "backend": {
+      "path": "backend",
+      "purpose": null,
+      "fileCount": 1,
+      "lastAccessed": 1775876102710,
+      "keyFiles": [
+        "pom.xml"
+      ]
+    },
+    "docs": {
+      "path": "docs",
+      "purpose": "Documentation",
+      "fileCount": 0,
+      "lastAccessed": 1775876102710,
+      "keyFiles": []
+    },
+    "frontend": {
+      "path": "frontend",
+      "purpose": null,
+      "fileCount": 6,
+      "lastAccessed": 1775876102710,
+      "keyFiles": [
+        "index.html",
+        "package-lock.json",
+        "package.json",
+        "vite.config.js"
+      ]
+    },
+    "tools": {
+      "path": "tools",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1775876102710,
+      "keyFiles": []
+    },
+    "ai-service\\app": {
+      "path": "ai-service\\app",
+      "purpose": "Application code",
+      "fileCount": 2,
+      "lastAccessed": 1775876102711,
+      "keyFiles": [
+        "database.py",
+        "__init__.py"
+      ]
+    },
+    "ai-service\\models": {
+      "path": "ai-service\\models",
+      "purpose": "Data models",
+      "fileCount": 0,
+      "lastAccessed": 1775876102712,
+      "keyFiles": []
+    },
+    "backend\\src": {
+      "path": "backend\\src",
+      "purpose": "Source code",
+      "fileCount": 0,
+      "lastAccessed": 1775876102713,
+      "keyFiles": []
+    },
+    "frontend\\dist": {
+      "path": "frontend\\dist",
+      "purpose": "Distribution/build output",
+      "fileCount": 3,
+      "lastAccessed": 1775876102713,
+      "keyFiles": [
+        "favicon.png",
+        "index.html",
+        "login-bg.png"
+      ]
+    },
+    "frontend\\node_modules": {
+      "path": "frontend\\node_modules",
+      "purpose": "Dependencies",
+      "fileCount": 1,
+      "lastAccessed": 1775876102714,
+      "keyFiles": []
+    },
+    "frontend\\public": {
+      "path": "frontend\\public",
+      "purpose": "Public files",
+      "fileCount": 2,
+      "lastAccessed": 1775876102714,
+      "keyFiles": [
+        "favicon.png",
+        "login-bg.png"
+      ]
+    },
+    "frontend\\src": {
+      "path": "frontend\\src",
+      "purpose": "Source code",
+      "fileCount": 4,
+      "lastAccessed": 1775876102714,
+      "keyFiles": [
+        "App.vue",
+        "auto-imports.d.ts",
+        "components.d.ts"
+      ]
+    }
+  },
+  "hotPaths": [
+    {
+      "path": "",
+      "accessCount": 12,
+      "lastAccessed": 1775883506831,
+      "type": "directory"
+    },
+    {
+      "path": "frontend\\src\\views\\login\\index.vue",
+      "accessCount": 3,
+      "lastAccessed": 1775883523832,
+      "type": "file"
+    },
+    {
+      "path": "C:\\Users\\DouXiulu\\AppData\\Local\\Temp\\claude\\e--JavaProject-warning-system\\e30490ad-c7b6-4f96-bc05-7f1f8a00e195\\tasks\\bebg4wy5e.output",
+      "accessCount": 2,
+      "lastAccessed": 1775878368066,
+      "type": "file"
+    },
+    {
+      "path": "backend\\src\\main\\java\\com\\yjxt\\mapper\\DictDataMapper.java",
+      "accessCount": 2,
+      "lastAccessed": 1775880498834,
+      "type": "file"
+    },
+    {
+      "path": "frontend\\src\\router\\index.js",
+      "accessCount": 2,
+      "lastAccessed": 1775882912659,
+      "type": "file"
+    },
+    {
+      "path": ".env.local.bat",
+      "accessCount": 1,
+      "lastAccessed": 1775876229056,
+      "type": "file"
+    },
+    {
+      "path": "start-all.bat",
+      "accessCount": 1,
+      "lastAccessed": 1775876229121,
+      "type": "file"
+    },
+    {
+      "path": "C:\\Users\\DouXiulu\\AppData\\Local\\Temp\\claude\\e--JavaProject-warning-system\\e30490ad-c7b6-4f96-bc05-7f1f8a00e195\\tasks\\bd70ptzrn.output",
+      "accessCount": 1,
+      "lastAccessed": 1775876327909,
+      "type": "file"
+    },
+    {
+      "path": "C:\\Users\\DouXiulu\\AppData\\Local\\Temp\\claude\\e--JavaProject-warning-system\\e30490ad-c7b6-4f96-bc05-7f1f8a00e195\\tasks\\b883j0z4q.output",
+      "accessCount": 1,
+      "lastAccessed": 1775876328041,
+      "type": "file"
+    },
+    {
+      "path": "C:\\Users\\DouXiulu\\AppData\\Local\\Temp\\claude\\e--JavaProject-warning-system\\e30490ad-c7b6-4f96-bc05-7f1f8a00e195\\tasks\\bcx7yrk3e.output",
+      "accessCount": 1,
+      "lastAccessed": 1775876328100,
+      "type": "file"
+    },
+    {
+      "path": "C:\\Users\\DouXiulu\\AppData\\Local\\Temp\\claude\\e--JavaProject-warning-system\\e30490ad-c7b6-4f96-bc05-7f1f8a00e195\\tasks\\b27ttvlat.output",
+      "accessCount": 1,
+      "lastAccessed": 1775876377018,
+      "type": "file"
+    },
+    {
+      "path": "C:\\Users\\DouXiulu\\AppData\\Local\\Temp\\claude\\e--JavaProject-warning-system\\e30490ad-c7b6-4f96-bc05-7f1f8a00e195\\tasks\\b21wbbpzo.output",
+      "accessCount": 1,
+      "lastAccessed": 1775876459595,
+      "type": "file"
+    },
+    {
+      "path": "C:\\Users\\DouXiulu\\AppData\\Local\\Temp\\claude\\e--JavaProject-warning-system\\e30490ad-c7b6-4f96-bc05-7f1f8a00e195\\tasks\\b8p1gnwmi.output",
+      "accessCount": 1,
+      "lastAccessed": 1775876536751,
+      "type": "file"
+    },
+    {
+      "path": "frontend\\src\\api\\auth.js",
+      "accessCount": 1,
+      "lastAccessed": 1775876576062,
+      "type": "file"
+    },
+    {
+      "path": "frontend\\src\\store\\user.js",
+      "accessCount": 1,
+      "lastAccessed": 1775876576072,
+      "type": "file"
+    },
+    {
+      "path": "backend\\src\\main\\java\\com\\yjxt\\controller\\StatisticsController.java",
+      "accessCount": 1,
+      "lastAccessed": 1775877593687,
+      "type": "file"
+    },
+    {
+      "path": "frontend\\src\\api\\statistics.js",
+      "accessCount": 1,
+      "lastAccessed": 1775877609868,
+      "type": "file"
+    },
+    {
+      "path": "C:\\Users\\DouXiulu\\AppData\\Local\\Temp\\claude\\e--JavaProject-warning-system\\e30490ad-c7b6-4f96-bc05-7f1f8a00e195\\tasks\\bhi9nz12h.output",
+      "accessCount": 1,
+      "lastAccessed": 1775878518219,
+      "type": "file"
+    },
+    {
+      "path": "backend\\src\\main\\resources",
+      "accessCount": 1,
+      "lastAccessed": 1775880296739,
+      "type": "directory"
+    },
+    {
+      "path": "backend\\src\\main\\java\\com\\yjxt\\service\\impl\\DictServiceImpl.java",
+      "accessCount": 1,
+      "lastAccessed": 1775880296762,
+      "type": "file"
+    },
+    {
+      "path": "backend\\src\\main\\java\\com\\yjxt\\entity\\DictData.java",
+      "accessCount": 1,
+      "lastAccessed": 1775880312112,
+      "type": "file"
+    },
+    {
+      "path": "backend\\src\\main\\java\\com\\yjxt\\service\\DictService.java",
+      "accessCount": 1,
+      "lastAccessed": 1775880325540,
+      "type": "file"
+    },
+    {
+      "path": "backend\\src\\main\\java\\com\\yjxt\\controller\\DictController.java",
+      "accessCount": 1,
+      "lastAccessed": 1775880345560,
+      "type": "file"
+    },
+    {
+      "path": "docs\\database\\init.sql",
+      "accessCount": 1,
+      "lastAccessed": 1775880345630,
+      "type": "file"
+    },
+    {
+      "path": "frontend\\src\\views\\followup",
+      "accessCount": 1,
+      "lastAccessed": 1775882845165,
+      "type": "directory"
+    },
+    {
+      "path": "frontend\\src\\layout",
+      "accessCount": 1,
+      "lastAccessed": 1775882845586,
+      "type": "directory"
+    },
+    {
+      "path": "frontend\\src\\views\\error\\404.vue",
+      "accessCount": 1,
+      "lastAccessed": 1775882846113,
+      "type": "file"
+    },
+    {
+      "path": "frontend\\src\\layout\\FollowupLayout.vue",
+      "accessCount": 1,
+      "lastAccessed": 1775882892749,
+      "type": "file"
+    },
+    {
+      "path": "frontend\\src\\views\\followup\\elderly\\index.vue",
+      "accessCount": 1,
+      "lastAccessed": 1775882893595,
+      "type": "file"
+    }
+  ],
+  "userDirectives": []
+}

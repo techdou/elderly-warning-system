@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yjxt.mapper.HomeServiceMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.yjxt.entity.HomeService">
+        <id column="id" property="id"/>
+        <result column="elderly_id" property="elderlyId"/>
+        <result column="worker_id" property="workerId"/>
+        <result column="service_type" property="serviceType"/>
+        <result column="service_source" property="serviceSource"/>
+        <result column="alert_id" property="alertId"/>
+        <result column="task_id" property="taskId"/>
+        <result column="plan_time" property="planTime"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="service_address" property="serviceAddress"/>
+        <result column="status" property="status"/>
+        <result column="description" property="description"/>
+        <result column="service_content" property="serviceContent"/>
+        <result column="service_result" property="serviceResult"/>
+        <result column="elderly_condition" property="elderlyCondition"/>
+        <result column="problems" property="problems"/>
+        <result column="suggestions" property="suggestions"/>
+        <result column="duration" property="duration"/>
+        <result column="priority" property="priority"/>
+        <result column="cancel_reason" property="cancelReason"/>
+        <result column="images" property="images"/>
+        <result column="remark" property="remark"/>
+        <result column="deleted" property="deleted"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="create_by" property="createBy"/>
+        <result column="update_by" property="updateBy"/>
+        <!-- 关联字段 -->
+        <result column="elderly_name" property="elderlyName"/>
+        <result column="elderly_phone" property="elderlyPhone"/>
+        <result column="worker_name" property="workerName"/>
+    </resultMap>
+
+    <!-- 分页查询上门服务列表（带关联信息） -->
+    <select id="selectHomeServicePage" resultMap="BaseResultMap">
+        SELECT
+            hs.*,
+            ei.name AS elderly_name,
+            ei.phone AS elderly_phone,
+            su.real_name AS worker_name
+        FROM home_service hs
+        LEFT JOIN elderly_info ei ON hs.elderly_id = ei.id AND ei.deleted = 0
+        LEFT JOIN sys_user su ON hs.worker_id = su.id AND su.deleted = 0
+        WHERE hs.deleted = 0
+        <if test="workerId != null">
+            AND hs.worker_id = #{workerId}
+        </if>
+        <if test="elderlyId != null">
+            AND hs.elderly_id = #{elderlyId}
+        </if>
+        <if test="elderlyName != null and elderlyName != ''">
+            AND ei.name LIKE CONCAT('%', #{elderlyName}, '%')
+        </if>
+        <if test="serviceType != null">
+            AND hs.service_type = #{serviceType}
+        </if>
+        <if test="status != null">
+            AND hs.status = #{status}
+        </if>
+        ORDER BY hs.plan_time DESC
+    </select>
+
+</mapper>
