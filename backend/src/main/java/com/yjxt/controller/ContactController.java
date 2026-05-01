@@ -38,10 +38,11 @@ public class ContactController {
         
         List<Map<String, Object>> result = new ArrayList<>();
         
-        if ("followup".equals(role)) {
+        if ("followup".equals(role) || "grid_admin".equals(role) || "grid_worker".equals(role)) {
             // 随访人员获取负责的老人对应的家属
             LambdaQueryWrapper<GridWorker> gwWrapper = new LambdaQueryWrapper<>();
-            gwWrapper.eq(GridWorker::getUserId, userId).eq(GridWorker::getDeleted, 0);
+            gwWrapper.eq(GridWorker::getUserId, userId).eq(GridWorker::getDeleted, 0)
+                    .last("LIMIT 1");
             GridWorker worker = gridWorkerMapper.selectOne(gwWrapper);
             
             // 获取负责的老人（与网格老人列表保持一致的逻辑）

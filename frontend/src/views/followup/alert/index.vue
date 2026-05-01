@@ -101,10 +101,11 @@
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { getAlertList, getAlertStatistics } from '@/api/alert'
 
 const router = useRouter()
+const route = useRoute()
 const loading = ref(false)
 const tableData = ref([])
 const total = ref(0)
@@ -173,7 +174,8 @@ const resetQuery = () => {
 }
 
 const goHandle = (id) => {
-  router.push(`/followup/alert/handle/${id}`)
+  const base = route.path.startsWith('/grid') ? '/grid' : '/followup'
+  router.push(`${base}/alert/handle/${id}`)
 }
 
 onMounted(() => {

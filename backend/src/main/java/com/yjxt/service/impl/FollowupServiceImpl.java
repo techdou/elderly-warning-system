@@ -11,6 +11,8 @@ import com.yjxt.mapper.FollowupRecordMapper;
 import com.yjxt.mapper.FollowupTaskMapper;
 import com.yjxt.mapper.WorkLogMapper;
 import com.yjxt.mapper.HomeServiceMapper;
+import com.yjxt.mapper.ElderlyInfoMapper;
+import com.yjxt.mapper.SysUserMapper;
 import com.yjxt.service.FollowupService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -33,6 +35,8 @@ public class FollowupServiceImpl implements FollowupService {
     private final FollowupRecordMapper recordMapper;
     private final WorkLogMapper workLogMapper;
     private final HomeServiceMapper homeServiceMapper;
+    private final ElderlyInfoMapper elderlyInfoMapper;
+    private final SysUserMapper sysUserMapper;
     
     // ========== 随访任务相关 ==========
     
@@ -44,7 +48,32 @@ public class FollowupServiceImpl implements FollowupService {
                .eq(status != null, FollowupTask::getStatus, status)
                .eq(taskType != null, FollowupTask::getTaskType, taskType)
                .orderByDesc(FollowupTask::getPlanTime);
-        return taskMapper.selectPage(page, wrapper);
+        Page<FollowupTask> result = taskMapper.selectPage(page, wrapper);
+
+        // 填充老年人姓名和随访人员姓名
+        if (result.getRecords() != null && !result.getRecords().isEmpty()) {
+            java.util.Set<Long> elderlyIds = result.getRecords().stream()
+                    .map(FollowupTask::getElderlyId)
+                    .filter(java.util.Objects::nonNull)
+                    .collect(java.util.stream.Collectors.toSet());
+            if (!elderlyIds.isEmpty()) {
+                java.util.Map<Long, String> elderlyNameMap = elderlyInfoMapper.selectBatchIds(elderlyIds).stream()
+                        .collect(java.util.stream.Collectors.toMap(com.yjxt.entity.ElderlyInfo::getId, com.yjxt.entity.ElderlyInfo::getName));
+                result.getRecords().forEach(task -> task.setElderlyName(elderlyNameMap.get(task.getElderlyId())));
+            }
+
+            java.util.Set<Long> workerIds = result.getRecords().stream()
+                    .map(FollowupTask::getWorkerId)
+                    .filter(java.util.Objects::nonNull)
+                    .collect(java.util.stream.Collectors.toSet());
+            if (!workerIds.isEmpty()) {
+                java.util.Map<Long, String> workerNameMap = sysUserMapper.selectBatchIds(workerIds).stream()
+                        .collect(java.util.stream.Collectors.toMap(com.yjxt.entity.SysUser::getId, com.yjxt.entity.SysUser::getRealName));
+                result.getRecords().forEach(task -> task.setWorkerName(workerNameMap.get(task.getWorkerId())));
+            }
+        }
+
+        return result;
     }
     
     @Override

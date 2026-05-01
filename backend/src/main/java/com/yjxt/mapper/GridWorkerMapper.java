@@ -17,7 +17,7 @@ public interface GridWorkerMapper extends BaseMapper<GridWorker> {
     /**
      * 根据用户ID查询网格员
      */
-    @Select("SELECT * FROM grid_worker WHERE user_id = #{userId} AND deleted = 0")
+    @Select("SELECT * FROM grid_worker WHERE user_id = #{userId} AND deleted = 0 LIMIT 1")
     GridWorker selectByUserId(@Param("userId") Long userId);
     
     /**

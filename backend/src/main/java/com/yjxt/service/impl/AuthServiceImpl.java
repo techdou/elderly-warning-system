@@ -139,7 +139,8 @@ public class AuthServiceImpl implements AuthService {
         if ("followup".equals(user.getRoleCode())) {
             LambdaQueryWrapper<GridWorker> gwWrapper = new LambdaQueryWrapper<>();
             gwWrapper.eq(GridWorker::getUserId, userId)
-                     .eq(GridWorker::getDeleted, 0);
+                     .eq(GridWorker::getDeleted, 0)
+                     .last("LIMIT 1");
             GridWorker worker = gridWorkerMapper.selectOne(gwWrapper);
             
             if (worker != null) {

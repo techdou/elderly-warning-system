@@ -10,7 +10,7 @@ USE yjxt;
 -- =====================================================
 
 -- 添加更多系统用户（密码：123456）
-INSERT INTO `sys_user` (`username`, `password`, `real_name`, `id_card`, `phone`, `email`, `gender`, `birth_date`, `role_code`, `status`, `create_time`) VALUES
+INSERT IGNORE INTO `sys_user` (`username`, `password`, `real_name`, `id_card`, `phone`, `email`, `gender`, `birth_date`, `role_code`, `status`, `create_time`) VALUES
 -- 医生
 ('doctor002', '123456', '王医生', '110101198001011234', '13800000004', 'wang@hospital.com', 1, '1980-01-01', 'doctor', 1, NOW()),
 ('doctor003', '123456', '赵医生', '110101198502022345', '13800000005', 'zhao@hospital.com', 2, '1985-02-02', 'doctor', 1, NOW()),
@@ -31,7 +31,7 @@ INSERT INTO `sys_user` (`username`, `password`, `real_name`, `id_card`, `phone`,
 -- =====================================================
 
 -- 添加更多社区网格
-INSERT INTO `grid_community` (`parent_id`, `name`, `code`, `level`, `address`, `leader_name`, `leader_phone`, `sort_order`, `status`, `create_time`) VALUES
+INSERT IGNORE INTO `grid_community` (`parent_id`, `name`, `code`, `level`, `address`, `leader_name`, `leader_phone`, `sort_order`, `status`, `create_time`) VALUES
 -- 在海淀区下添加更多街道
 (2, '学院路街道', 'BJ-HD-XYL', 3, '北京市海淀区学院路', '街道主任张', '13911111111', 2, 1, NOW()),
 (2, '清华园街道', 'BJ-HD-QHY', 3, '北京市海淀区清华园', '街道主任王', '13911111112', 3, 1, NOW()),
@@ -49,7 +49,7 @@ INSERT INTO `grid_community` (`parent_id`, `name`, `code`, `level`, `address`, `
 -- 3. 添加网格员信息
 -- =====================================================
 
-INSERT INTO `grid_worker` (`user_id`, `community_id`, `worker_no`, `work_area`, `entry_date`, `qualification`, `worker_level`, `status`, `create_time`) VALUES
+INSERT IGNORE INTO `grid_worker` (`user_id`, `community_id`, `worker_no`, `work_area`, `entry_date`, `qualification`, `worker_level`, `status`, `create_time`) VALUES
 -- 张护士 - 科学院社区网格员（小区级）
 (5, 4, 'GW2024002', '负责科学院社区网格1、2的老年人随访工作', '2023-03-01', '养老护理员中级', 2, 1, NOW()),
 -- 陈护工 - 科学院社区网格员（小区级）
@@ -60,7 +60,7 @@ INSERT INTO `grid_worker` (`user_id`, `community_id`, `worker_no`, `work_area`, 
 (12, 4, 'GW2024001', '负责科学院社区整体管理工作', '2020-01-01', '社会工作师', 1, 1, NOW());
 
 -- 添加网格员管辖范围
-INSERT INTO `worker_grid_scope` (`worker_id`, `small_grid_id`, `primary_flag`, `status`, `create_time`) VALUES
+INSERT IGNORE INTO `worker_grid_scope` (`worker_id`, `small_grid_id`, `primary_flag`, `status`, `create_time`) VALUES
 (1, 5, 1, 1, NOW()),  -- 张护士主责科学院社区网格1
 (1, 6, 0, 1, NOW()),  -- 张护士协管科学院社区网格2
 (2, 7, 1, 1, NOW()),  -- 陈护工主责科学院社区网格3
@@ -72,7 +72,7 @@ INSERT INTO `worker_grid_scope` (`worker_id`, `small_grid_id`, `primary_flag`, `
 -- 4. 添加老年人档案数据（20位老年人）
 -- =====================================================
 
-INSERT INTO `elderly_info` (`name`, `gender`, `birth_date`, `id_card`, `phone`, `emergency_phone`, `community_id`, `small_grid_id`, `address`, `grid_worker_id`, `living_alone`, `key_person`, `person_type`, `mental_disease`, `severity_level`, `risk_level`, `need_guardian`, `self_care_ability`, `health_file_no`, `blood_type`, `marital_status`, `education`, `occupation`, `insurance_type`, `status`, `remark`, `create_time`) VALUES
+INSERT IGNORE INTO `elderly_info` (`name`, `gender`, `birth_date`, `id_card`, `phone`, `emergency_phone`, `community_id`, `small_grid_id`, `address`, `grid_worker_id`, `living_alone`, `key_person`, `person_type`, `mental_disease`, `severity_level`, `risk_level`, `need_guardian`, `self_care_ability`, `health_file_no`, `blood_type`, `marital_status`, `education`, `occupation`, `insurance_type`, `status`, `remark`, `create_time`) VALUES
 -- 普通老年人
 ('王大爷', 1, '1950-03-15', '110101195003151234', '13811111111', '13811111112', 4, 5, '北京市海淀区中关村科学院小区1号楼2单元301', 1, 0, 0, 'elderly', NULL, NULL, NULL, 0, 1, 'HJ20240001', 'A', 3, 2, '退休教师', 1, 1, '患有高血压10年，规律服药', NOW()),
 ('李奶奶', 2, '1948-07-20', '110101194807202345', '13822222222', '13822222223', 4, 5, '北京市海淀区中关村科学院小区1号楼1单元102', 1, 1, 1, 'elderly', NULL, NULL, NULL, 0, 2, 'HJ20240002', 'B', 3, 2, '退休工人', 1, 1, '独居老人，患有糖尿病，需重点关注', NOW()),
@@ -102,7 +102,7 @@ INSERT INTO `elderly_info` (`name`, `gender`, `birth_date`, `id_card`, `phone`, 
 -- 5. 添加家属绑定关系
 -- =====================================================
 
-INSERT INTO `family_binding` (`family_user_id`, `elderly_id`, `relationship`, `is_primary`, `bindtime`, `status`, `auth_status`, `confirm_time`, `can_fill_report`, `can_receive_alert`, `can_view_medical_order`, `create_time`) VALUES
+INSERT IGNORE INTO `family_binding` (`family_user_id`, `elderly_id`, `relationship`, `is_primary`, `bindtime`, `status`, `auth_status`, `confirm_time`, `can_fill_report`, `can_receive_alert`, `can_view_medical_order`, `create_time`) VALUES
 -- family001 (王小明) 绑定多位老人
 (4, 1, '子女', 1, NOW(), 1, 1, NOW(), 1, 1, 1, NOW()),  -- 王大爷的儿子
 (4, 2, '子女', 1, NOW(), 1, 1, NOW(), 1, 1, 1, NOW()),  -- 李奶奶的女儿
@@ -126,7 +126,7 @@ INSERT INTO `family_binding` (`family_user_id`, `elderly_id`, `relationship`, `i
 -- 6. 添加老年人慢性病关联
 -- =====================================================
 
-INSERT INTO `elderly_chronic_disease` (`elderly_id`, `disease_type_id`, `diagnosis_date`, `diagnosis_hospital`, `severity`, `current_status`, `treatment_plan`, `remark`, `create_time`) VALUES
+INSERT IGNORE INTO `elderly_chronic_disease` (`elderly_id`, `disease_type_id`, `diagnosis_date`, `diagnosis_hospital`, `severity`, `current_status`, `treatment_plan`, `remark`, `create_time`) VALUES
 -- 王大爷 - 高血压
 (1, 3, '2014-05-10', '海淀医院', 2, 2, '每日服用氨氯地平片5mg，定期监测血压', '控制尚可', NOW()),
 -- 李奶奶 - 糖尿病
@@ -151,7 +151,7 @@ INSERT INTO `elderly_chronic_disease` (`elderly_id`, `disease_type_id`, `diagnos
 -- 7. 添加老年人标签
 -- =====================================================
 
-INSERT INTO `elderly_tag` (`elderly_id`, `tag_code`, `tag_name`, `status`, `create_time`) VALUES
+INSERT IGNORE INTO `elderly_tag` (`elderly_id`, `tag_code`, `tag_name`, `status`, `create_time`) VALUES
 -- 精神障碍标签
 (13, 'mental_disorder', '精神障碍', 1, NOW()),
 (13, 'disease_schizophrenia', '精神分裂症', 1, NOW()),
@@ -184,7 +184,7 @@ INSERT INTO `elderly_tag` (`elderly_id`, `tag_code`, `tag_name`, `status`, `crea
 -- 8. 添加健康记录数据（30天内的记录）
 -- =====================================================
 
-INSERT INTO `health_record` (`elderly_id`, `blood_pressure_high`, `blood_pressure_low`, `blood_sugar`, `blood_sugar_type`, `heart_rate`, `temperature`, `blood_oxygen`, `weight`, `height`, `bmi`, `record_time`, `data_source`, `recorder_id`, `remark`, `create_time`) VALUES
+INSERT IGNORE INTO `health_record` (`elderly_id`, `blood_pressure_high`, `blood_pressure_low`, `blood_sugar`, `blood_sugar_type`, `heart_rate`, `temperature`, `blood_oxygen`, `weight`, `height`, `bmi`, `record_time`, `data_source`, `recorder_id`, `remark`, `create_time`) VALUES
 -- 王大爷 - 血压记录
 (1, 145, 92, NULL, NULL, 78, 36.5, 97, 72.5, 170.0, 25.1, DATE_SUB(NOW(), INTERVAL 1 DAY), 2, 3, '随访测量', NOW()),
 (1, 138, 88, NULL, NULL, 75, 36.4, 98, NULL, NULL, NULL, DATE_SUB(NOW(), INTERVAL 7 DAY), 2, 3, '随访测量', NOW()),
@@ -220,7 +220,7 @@ INSERT INTO `health_record` (`elderly_id`, `blood_pressure_high`, `blood_pressur
 -- 9. 添加用药记录
 -- =====================================================
 
-INSERT INTO `medication_record` (`elderly_id`, `medicine_name`, `medicine_type`, `dosage`, `frequency`, `usage_method`, `start_date`, `end_date`, `prescriber`, `hospital`, `status`, `remark`, `create_time`) VALUES
+INSERT IGNORE INTO `medication_record` (`elderly_id`, `medicine_name`, `medicine_type`, `dosage`, `frequency`, `usage_method`, `start_date`, `end_date`, `prescriber`, `hospital`, `status`, `remark`, `create_time`) VALUES
 -- 王大爷用药
 (1, '氨氯地平片', '降压药', '5mg', '每日1次', '晨起口服', '2020-01-01', NULL, '李医生', '海淀医院', 1, '规律服用', NOW()),
 -- 李奶奶用药
@@ -248,7 +248,7 @@ INSERT INTO `medication_record` (`elderly_id`, `medicine_name`, `medicine_type`,
 -- 10. 添加症状记录
 -- =====================================================
 
-INSERT INTO `symptom_record` (`elderly_id`, `symptom_type`, `description`, `severity`, `onset_time`, `duration`, `trigger_factor`, `relief_method`, `reporter_id`, `is_urgent`, `remark`, `create_time`) VALUES
+INSERT IGNORE INTO `symptom_record` (`elderly_id`, `symptom_type`, `description`, `severity`, `onset_time`, `duration`, `trigger_factor`, `relief_method`, `reporter_id`, `is_urgent`, `remark`, `create_time`) VALUES
 -- 王大爷 - 头晕
 (1, '头晕', '晨起感觉头晕，血压偏高', 2, DATE_SUB(NOW(), INTERVAL 3 DAY), '约2小时', '晨起后', '休息后缓解', 3, 0, '建议监测血压', NOW()),
 -- 李奶奶 - 乏力
@@ -267,7 +267,7 @@ INSERT INTO `symptom_record` (`elderly_id`, `symptom_type`, `description`, `seve
 -- 11. 添加预警事件
 -- =====================================================
 
-INSERT INTO `alert_event` (`elderly_id`, `rule_id`, `health_record_id`, `alert_type`, `risk_level`, `title`, `description`, `trigger_value`, `threshold_range`, `alert_time`, `status`, `ai_assessment`, `ai_suggestion`, `alert_source`, `create_time`) VALUES
+INSERT IGNORE INTO `alert_event` (`elderly_id`, `rule_id`, `health_record_id`, `alert_type`, `risk_level`, `title`, `description`, `trigger_value`, `threshold_range`, `alert_time`, `status`, `ai_assessment`, `ai_suggestion`, `alert_source`, `create_time`) VALUES
 -- 王大爷高血压预警
 (1, 1, 15, 'blood_pressure', 'high', '高血压危急值预警', '收缩压达到185mmHg，超过危急值阈值', '185/105', '>=180', DATE_SUB(NOW(), INTERVAL 3 DAY), 2, '患者血压处于高危水平，需立即干预', '建议立即联系患者，确认当前状况，必要时拨打急救电话', 'system', NOW()),
 -- 李奶奶高血糖预警
@@ -285,7 +285,7 @@ INSERT INTO `alert_event` (`elderly_id`, `rule_id`, `health_record_id`, `alert_t
 -- 12. 添加预警处置记录
 -- =====================================================
 
-INSERT INTO `alert_handle` (`alert_id`, `handler_id`, `handler_type`, `handle_type`, `handle_content`, `handle_result`, `handle_time`, `next_action`, `remark`, `create_time`) VALUES
+INSERT IGNORE INTO `alert_handle` (`alert_id`, `handler_id`, `handler_type`, `handle_type`, `handle_content`, `handle_result`, `handle_time`, `next_action`, `remark`, `create_time`) VALUES
 -- 王大爷高血压预警处置
 (1, 2, 'doctor', 'contact', '电话联系患者家属', '患者家属已带患者就医，调整用药方案', DATE_SUB(NOW(), INTERVAL 3 DAY), '继续监测血压', '处置及时', NOW()),
 (1, 3, 'followup', 'visit', '上门随访', '患者血压已稳定，按时服药', DATE_SUB(NOW(), INTERVAL 2 DAY), '定期随访', '恢复良好', NOW()),
@@ -303,7 +303,7 @@ INSERT INTO `alert_handle` (`alert_id`, `handler_id`, `handler_type`, `handle_ty
 -- 13. 添加随访任务
 -- =====================================================
 
-INSERT INTO `followup_task` (`elderly_id`, `worker_id`, `task_type`, `task_source`, `alert_id`, `plan_time`, `actual_time`, `status`, `priority`, `task_scene`, `description`, `complete_remark`, `create_time`) VALUES
+INSERT IGNORE INTO `followup_task` (`elderly_id`, `worker_id`, `task_type`, `task_source`, `alert_id`, `plan_time`, `actual_time`, `status`, `priority`, `task_scene`, `description`, `complete_remark`, `create_time`) VALUES
 -- 已完成任务
 (1, 3, 1, 1, NULL, DATE_SUB(NOW(), INTERVAL 7 DAY), DATE_SUB(NOW(), INTERVAL 7 DAY), 2, 1, 'normal', '定期随访，血压监测', '血压控制尚可，继续规律服药', NOW()),
 (2, 3, 1, 1, NULL, DATE_SUB(NOW(), INTERVAL 10 DAY), DATE_SUB(NOW(), INTERVAL 10 DAY), 2, 2, 'key_population', '重点人群定期随访', '血糖控制一般，需加强监测', NOW()),
@@ -322,7 +322,7 @@ INSERT INTO `followup_task` (`elderly_id`, `worker_id`, `task_type`, `task_sourc
 -- 14. 添加随访记录
 -- =====================================================
 
-INSERT INTO `followup_record` (`task_id`, `elderly_id`, `worker_id`, `followup_method`, `followup_time`, `health_status`, `medication_compliance`, `lifestyle_status`, `mental_status`, `content`, `suggestion`, `problems`, `measures`, `next_followup_advice`, `remark`, `create_time`) VALUES
+INSERT IGNORE INTO `followup_record` (`task_id`, `elderly_id`, `worker_id`, `followup_method`, `followup_time`, `health_status`, `medication_compliance`, `lifestyle_status`, `mental_status`, `content`, `suggestion`, `problems`, `measures`, `next_followup_advice`, `remark`, `create_time`) VALUES
 -- 王大爷随访记录
 (1, 1, 3, 2, DATE_SUB(NOW(), INTERVAL 7 DAY), 2, 1, 1, 1, '血压145/92mmHg，心率78次/分，一般情况可', '继续规律服药，低盐饮食', '血压偶有波动', '加强血压监测', '两周后随访', '随访完成', NOW()),
 -- 李奶奶随访记录
@@ -339,7 +339,7 @@ INSERT INTO `followup_record` (`task_id`, `elderly_id`, `worker_id`, `followup_m
 -- 15. 添加上门服务记录
 -- =====================================================
 
-INSERT INTO `home_service` (`elderly_id`, `worker_id`, `service_type`, `service_source`, `alert_id`, `task_id`, `plan_time`, `start_time`, `end_time`, `service_address`, `status`, `description`, `service_content`, `service_result`, `elderly_condition`, `problems`, `suggestions`, `duration`, `priority`, `images`, `remark`, `create_time`) VALUES
+INSERT IGNORE INTO `home_service` (`elderly_id`, `worker_id`, `service_type`, `service_source`, `alert_id`, `task_id`, `plan_time`, `start_time`, `end_time`, `service_address`, `status`, `description`, `service_content`, `service_result`, `elderly_condition`, `problems`, `suggestions`, `duration`, `priority`, `images`, `remark`, `create_time`) VALUES
 -- 已完成服务
 (2, 3, 1, 1, NULL, NULL, DATE_SUB(NOW(), INTERVAL 10 DAY), DATE_SUB(NOW(), INTERVAL 10 DAY), DATE_SUB(NOW(), INTERVAL 9 DAY, INTERVAL 30 MINUTE), '北京市海淀区中关村科学院小区1号楼1单元102', 2, '为独居老人进行健康检查和血压监测', '测量血压、血糖，询问用药情况，健康宣教', '服务完成，血压130/80mmHg，血糖控制一般', '一般情况可，精神状态良好', '血糖控制不理想', '建议调整饮食，规律用药', 90, 2, '["service01.jpg","service02.jpg"]', '独居老人需重点关注', NOW()),
 (6, 3, 5, 1, NULL, NULL, DATE_SUB(NOW(), INTERVAL 5 DAY), DATE_SUB(NOW(), INTERVAL 5 DAY), DATE_SUB(NOW(), INTERVAL 5 DAY, INTERVAL 45 MINUTE), '北京市海淀区中关村科学院小区3号楼2单元302', 2, '为失能老人提供生活照料服务', '协助进食、翻身、擦洗、测量生命体征', '服务完成，生命体征平稳', '卧床，需全面照护', '失能状态，需长期照护', '建议家属考虑长期护理方案', 45, 3, '["service03.jpg"]', '重度失能老人', NOW()),
@@ -355,7 +355,7 @@ INSERT INTO `home_service` (`elderly_id`, `worker_id`, `service_type`, `service_
 -- 16. 添加工作日志
 -- =====================================================
 
-INSERT INTO `work_log` (`worker_id`, `log_date`, `log_type`, `title`, `content`, `work_duration`, `service_count`, `followup_count`, `visit_count`, `problems`, `next_plan`, `remark`, `create_time`) VALUES
+INSERT IGNORE INTO `work_log` (`worker_id`, `log_date`, `log_type`, `title`, `content`, `work_duration`, `service_count`, `followup_count`, `visit_count`, `problems`, `next_plan`, `remark`, `create_time`) VALUES
 -- 张护士工作日志
 (3, DATE_SUB(NOW(), INTERVAL 1 DAY), 1, '日常随访工作', '完成5位老人的电话随访，2位上门随访', 480, 7, 5, 2, '部分老人血压控制不佳', '继续跟进血压异常老人', NULL, NOW()),
 (3, DATE_SUB(NOW(), INTERVAL 2 DAY), 3, '上门服务记录', '为陈奶奶提供生活照料服务', 45, 1, 0, 1, NULL, NULL, NULL, NOW()),
@@ -372,7 +372,7 @@ INSERT INTO `work_log` (`worker_id`, `log_date`, `log_type`, `title`, `content`,
 -- 17. 添加精神状态评估记录
 -- =====================================================
 
-INSERT INTO `mental_assessment` (`elderly_id`, `assessor_id`, `emotion_stability`, `sleep_quality`, `impulse_behavior`, `cognitive_status`, `mental_risk_level`, `assessment_time`, `remark`, `create_time`) VALUES
+INSERT IGNORE INTO `mental_assessment` (`elderly_id`, `assessor_id`, `emotion_stability`, `sleep_quality`, `impulse_behavior`, `cognitive_status`, `mental_risk_level`, `assessment_time`, `remark`, `create_time`) VALUES
 -- 马先生评估
 (13, 3, 2, 2, 2, 2, 'low', DATE_SUB(NOW(), INTERVAL 5 DAY), '病情稳定，配合治疗', NOW()),
 (13, 3, 2, 2, 2, 2, 'low', DATE_SUB(NOW(), INTERVAL 30 DAY), '病情稳定', NOW()),
@@ -393,7 +393,7 @@ INSERT INTO `mental_assessment` (`elderly_id`, `assessor_id`, `emotion_stability
 -- 18. 添加精神异常事件上报
 -- =====================================================
 
-INSERT INTO `mental_incident_report` (`elderly_id`, `reporter_id`, `incident_type`, `severity_level`, `urgent`, `incident_time`, `description`, `status`, `handler_id`, `handle_remark`, `handle_time`, `remark`, `create_time`) VALUES
+INSERT IGNORE INTO `mental_incident_report` (`elderly_id`, `reporter_id`, `incident_type`, `severity_level`, `urgent`, `incident_time`, `description`, `status`, `handler_id`, `handle_remark`, `handle_time`, `remark`, `create_time`) VALUES
 -- 何女士情绪波动上报
 (14, 3, 'aggressive', 'high', 0, DATE_SUB(NOW(), INTERVAL 2 DAY), '家属反映患者近日情绪波动大，有言语攻击行为', 2, 4, '已联系精神科医生，建议调整用药', DATE_SUB(NOW(), INTERVAL 1 DAY), '需持续关注', NOW()),
 -- 施女士失联上报
@@ -407,7 +407,7 @@ INSERT INTO `mental_incident_report` (`elderly_id`, `reporter_id`, `incident_typ
 -- 19. 添加网格员上报记录
 -- =====================================================
 
-INSERT INTO `grid_report` (`elderly_id`, `report_worker_id`, `report_type`, `disease_category`, `report_content`, `urgency_level`, `status`, `handler_id`, `handle_result`, `handle_time`, `create_time`) VALUES
+INSERT IGNORE INTO `grid_report` (`elderly_id`, `report_worker_id`, `report_type`, `disease_category`, `report_content`, `urgency_level`, `status`, `handler_id`, `handle_result`, `handle_time`, `create_time`) VALUES
 -- 病情上报
 (14, 3, 'disease', 'mental', '精神障碍患者何女士近日情绪波动大，需要上级关注', 2, 2, 4, '已联系精神科医生处理', DATE_SUB(NOW(), INTERVAL 1 DAY), NOW()),
 -- 紧急求助
@@ -421,7 +421,7 @@ INSERT INTO `grid_report` (`elderly_id`, `report_worker_id`, `report_type`, `dis
 -- 20. 添加诊疗记录
 -- =====================================================
 
-INSERT INTO `medical_record` (`elderly_id`, `doctor_id`, `record_type`, `visit_time`, `chief_complaint`, `present_illness`, `past_history`, `physical_exam`, `diagnosis`, `diagnosis_code`, `treatment_plan`, `doctor_advice`, `followup_advice`, `next_visit_time`, `status`, `remark`, `create_time`) VALUES
+INSERT IGNORE INTO `medical_record` (`elderly_id`, `doctor_id`, `record_type`, `visit_time`, `chief_complaint`, `present_illness`, `past_history`, `physical_exam`, `diagnosis`, `diagnosis_code`, `treatment_plan`, `doctor_advice`, `followup_advice`, `next_visit_time`, `status`, `remark`, `create_time`) VALUES
 -- 王大爷门诊
 (1, 2, 1, DATE_SUB(NOW(), INTERVAL 30 DAY), '高血压复诊', '患者高血压病史10年，规律服药，近期血压偶有波动', '高血压病史10年', 'BP: 140/90mmHg，HR: 75次/分，心肺听诊无异常', '原发性高血压', 'I10', '继续氨氯地平5mg qd', '低盐饮食，规律服药，定期监测血压', '两周后复查血压', DATE_ADD(NOW(), INTERVAL 14 DAY), 1, '病情稳定', NOW()),
 -- 李奶奶门诊
@@ -435,7 +435,7 @@ INSERT INTO `medical_record` (`elderly_id`, `doctor_id`, `record_type`, `visit_t
 -- 21. 添加医嘱记录
 -- =====================================================
 
-INSERT INTO `medical_order` (`elderly_id`, `doctor_id`, `record_id`, `order_type`, `content`, `medicine_name`, `dosage`, `frequency`, `usage`, `start_time`, `status`, `followup_frequency`, `remark`, `create_time`) VALUES
+INSERT IGNORE INTO `medical_order` (`elderly_id`, `doctor_id`, `record_id`, `order_type`, `content`, `medicine_name`, `dosage`, `frequency`, `usage`, `start_time`, `status`, `followup_frequency`, `remark`, `create_time`) VALUES
 -- 王大爷医嘱
 (1, 2, 1, 1, '氨氯地平片5mg每日1次口服', '氨氯地平片', '5mg', '每日1次', '口服', DATE_SUB(NOW(), INTERVAL 30 DAY), 1, '每两周随访1次', '长期医嘱', NOW()),
 -- 李奶奶医嘱
@@ -452,7 +452,7 @@ INSERT INTO `medical_order` (`elderly_id`, `doctor_id`, `record_id`, `order_type
 -- 22. 添加问诊记录
 -- =====================================================
 
-INSERT INTO `consultation` (`elderly_id`, `family_id`, `doctor_id`, `consultation_type`, `chief_complaint`, `symptoms`, `status`, `start_time`, `end_time`, `diagnosis`, `suggestion`, `create_time`) VALUES
+INSERT IGNORE INTO `consultation` (`elderly_id`, `family_id`, `doctor_id`, `consultation_type`, `chief_complaint`, `symptoms`, `status`, `start_time`, `end_time`, `diagnosis`, `suggestion`, `create_time`) VALUES
 -- 已完成问诊
 (1, 4, 2, 1, '血压最近有点高，需要调整药吗？', '血压145/92，偶有头晕', 2, DATE_SUB(NOW(), INTERVAL 10 DAY), DATE_SUB(NOW(), INTERVAL 10 DAY, INTERVAL 10 MINUTE), '血压控制尚可', '继续目前用药，加强监测，如持续高于140/90再考虑调整', NOW()),
 (2, 4, 2, 1, '餐后血糖8.5，正常吗？', '血糖餐后8.5，无其他不适', 2, DATE_SUB(NOW(), INTERVAL 15 DAY), DATE_SUB(NOW(), INTERVAL 15 DAY, INTERVAL 15 MINUTE), '血糖控制一般', '餐后血糖目标<10，目前尚可，继续目前方案', NOW()),
@@ -466,7 +466,7 @@ INSERT INTO `consultation` (`elderly_id`, `family_id`, `doctor_id`, `consultatio
 -- 23. 添加处方记录
 -- =====================================================
 
-INSERT INTO `drug_prescription` (`prescription_no`, `elderly_id`, `doctor_id`, `consultation_id`, `diagnosis`, `total_amount`, `status`, `issue_time`, `valid_days`, `remark`, `create_time`) VALUES
+INSERT IGNORE INTO `drug_prescription` (`prescription_no`, `elderly_id`, `doctor_id`, `consultation_id`, `diagnosis`, `total_amount`, `status`, `issue_time`, `valid_days`, `remark`, `create_time`) VALUES
 ('RX20240001', 1, 2, 1, '原发性高血压', 35.80, 1, DATE_SUB(NOW(), INTERVAL 10 DAY), 3, '氨氯地平片1盒', NOW()),
 ('RX20240002', 2, 2, 2, '2型糖尿病', 47.50, 1, DATE_SUB(NOW(), INTERVAL 15 DAY), 3, '二甲双胍+格列美脲', NOW()),
 ('RX20240003', 5, 4, 3, '高血压+冠心病', 156.80, 0, DATE_SUB(NOW(), INTERVAL 12 DAY), 3, '硝苯地平+单硝酸异山梨酯+氯吡格雷', NOW()),
@@ -474,7 +474,7 @@ INSERT INTO `drug_prescription` (`prescription_no`, `elderly_id`, `doctor_id`, `
 ('RX20240005', 14, 4, NULL, '双相情感障碍', 79.00, 1, DATE_SUB(NOW(), INTERVAL 18 DAY), 7, '碳酸锂+利培酮', NOW());
 
 -- 添加处方明细
-INSERT INTO `drug_prescription_item` (`prescription_id`, `drug_id`, `drug_name`, `specification`, `quantity`, `unit`, `dosage`, `frequency`, `usage_method`, `unit_price`, `subtotal`, `remark`, `create_time`) VALUES
+INSERT IGNORE INTO `drug_prescription_item` (`prescription_id`, `drug_id`, `drug_name`, `specification`, `quantity`, `unit`, `dosage`, `frequency`, `usage_method`, `unit_price`, `subtotal`, `remark`, `create_time`) VALUES
 (1, 1, '氨氯地平片', '5mg×28片/盒', 1, '盒', '5mg', '每日1次', '晨起口服', 35.80, 35.80, NULL, NOW()),
 (2, 3, '二甲双胍片', '0.5g×48片/盒', 1, '盒', '0.5g', '每日2次', '随餐口服', 18.60, 18.60, NULL, NOW()),
 (2, 4, '格列美脲片', '2mg×15片/盒', 1, '盒', '2mg', '每日1次', '早餐前口服', 28.90, 28.90, NULL, NOW()),
@@ -487,7 +487,7 @@ INSERT INTO `drug_prescription_item` (`prescription_id`, `drug_id`, `drug_name`,
 -- 24. 添加系统配置
 -- =====================================================
 
-INSERT INTO `system_config` (`category`, `config_key`, `config_value`, `config_name`, `description`, `create_time`) VALUES
+INSERT IGNORE INTO `system_config` (`category`, `config_key`, `config_value`, `config_name`, `description`, `create_time`) VALUES
 ('basic', 'system.name', '老年人慢性病监测预警系统', '系统名称', '系统显示名称', NOW()),
 ('basic', 'system.version', 'v2.0', '系统版本', '当前系统版本', NOW()),
 ('alert', 'alert.blood_pressure.high', '140', '高血压阈值', '收缩压高压预警阈值', NOW()),
@@ -505,7 +505,7 @@ INSERT INTO `system_config` (`category`, `config_key`, `config_value`, `config_n
 -- 25. 添加AI模型配置
 -- =====================================================
 
-INSERT INTO `ai_model_config` (`config_key`, `config_value`, `config_type`, `category`, `description`, `value_type`, `min_value`, `max_value`, `status`, `create_time`) VALUES
+INSERT IGNORE INTO `ai_model_config` (`config_key`, `config_value`, `config_type`, `category`, `description`, `value_type`, `min_value`, `max_value`, `status`, `create_time`) VALUES
 ('bp_high_threshold', '140', 'threshold', 'blood_pressure', '收缩压高压阈值', 'number', 120, 200, 1, NOW()),
 ('bp_low_threshold', '90', 'threshold', 'blood_pressure', '收缩压低压阈值', 'number', 60, 120, 1, NOW()),
 ('bs_high_threshold', '11.1', 'threshold', 'blood_sugar', '血糖高阈值', 'number', 7.0, 20.0, 1, NOW()),
@@ -519,7 +519,7 @@ INSERT INTO `ai_model_config` (`config_key`, `config_value`, `config_type`, `cat
 -- 26. 添加通知记录
 -- =====================================================
 
-INSERT INTO `notification` (`user_id`, `notify_type`, `title`, `content`, `biz_id`, `biz_type`, `priority`, `is_read`, `read_time`, `send_time`, `create_time`) VALUES
+INSERT IGNORE INTO `notification` (`user_id`, `notify_type`, `title`, `content`, `biz_id`, `biz_type`, `priority`, `is_read`, `read_time`, `send_time`, `create_time`) VALUES
 -- 给医生的预警通知
 (2, 'alert', '高血压危急值预警', '患者王大爷血压达到185/105mmHg，需立即处理', 1, 'alert_event', 3, 1, DATE_SUB(NOW(), INTERVAL 3 DAY), DATE_SUB(NOW(), INTERVAL 3 DAY), NOW()),
 (2, 'alert', '高血糖危急值预警', '患者李奶奶血糖达到17.5mmol/L，需立即处理', 2, 'alert_event', 3, 1, DATE_SUB(NOW(), INTERVAL 5 DAY), DATE_SUB(NOW(), INTERVAL 5 DAY), NOW()),
@@ -537,7 +537,7 @@ INSERT INTO `notification` (`user_id`, `notify_type`, `title`, `content`, `biz_i
 -- 27. 添加AI评估日志
 -- =====================================================
 
-INSERT INTO `ai_assessment_log` (`elderly_id`, `assessment_type`, `input_data`, `result_data`, `risk_level`, `risk_score`, `model_version`, `execution_time`, `trigger_source`, `triggered_alert`, `alert_event_id`, `create_time`) VALUES
+INSERT IGNORE INTO `ai_assessment_log` (`elderly_id`, `assessment_type`, `input_data`, `result_data`, `risk_level`, `risk_score`, `model_version`, `execution_time`, `trigger_source`, `triggered_alert`, `alert_event_id`, `create_time`) VALUES
 (1, 'risk_assessment', '{"bp_high":145,"bp_low":92,"age":74}', '{"risk_factors":["血压偏高"],"suggestions":["加强监测"]}', 'medium', 65.5, 'v1.0', 150, 'auto', 0, NULL, DATE_SUB(NOW(), INTERVAL 7 DAY)),
 (2, 'risk_assessment', '{"bs":8.5,"bp_high":130,"age":76}', '{"risk_factors":["血糖偏高"],"suggestions":["调整饮食"]}', 'medium', 60.2, 'v1.0', 120, 'auto', 0, NULL, DATE_SUB(NOW(), INTERVAL 10 DAY)),
 (1, 'risk_assessment', '{"bp_high":185,"bp_low":105,"age":74}', '{"risk_factors":["血压危急值"],"suggestions":["立即就医"]}', 'high', 95.0, 'v1.0', 180, 'auto', 1, 1, DATE_SUB(NOW(), INTERVAL 3 DAY)),

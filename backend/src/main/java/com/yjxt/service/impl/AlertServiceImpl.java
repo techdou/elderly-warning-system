@@ -144,27 +144,24 @@ public class AlertServiceImpl implements AlertService {
         Long closedCount = alertEventMapper.selectCount(wrapper);
         stats.put("closedCount", closedCount);
         
-        // 按风险等级统计（待处理的）
+        // 按风险等级统计（所有状态的预警）
         wrapper.clear();
         wrapper.eq(elderlyId != null, AlertEvent::getElderlyId, elderlyId)
-               .eq(AlertEvent::getRiskLevel, "high")
-               .eq(AlertEvent::getStatus, 0);
+               .eq(AlertEvent::getRiskLevel, "high");
         Long highRiskCount = alertEventMapper.selectCount(wrapper);
         stats.put("highRiskCount", highRiskCount);
         stats.put("high", highRiskCount); // 前端期望字段
-        
+
         wrapper.clear();
         wrapper.eq(elderlyId != null, AlertEvent::getElderlyId, elderlyId)
-               .eq(AlertEvent::getRiskLevel, "medium")
-               .eq(AlertEvent::getStatus, 0);
+               .eq(AlertEvent::getRiskLevel, "medium");
         Long mediumRiskCount = alertEventMapper.selectCount(wrapper);
         stats.put("mediumRiskCount", mediumRiskCount);
         stats.put("medium", mediumRiskCount); // 前端期望字段
-        
+
         wrapper.clear();
         wrapper.eq(elderlyId != null, AlertEvent::getElderlyId, elderlyId)
-               .eq(AlertEvent::getRiskLevel, "low")
-               .eq(AlertEvent::getStatus, 0);
+               .eq(AlertEvent::getRiskLevel, "low");
         Long lowRiskCount = alertEventMapper.selectCount(wrapper);
         stats.put("lowRiskCount", lowRiskCount);
         stats.put("low", lowRiskCount); // 前端期望字段

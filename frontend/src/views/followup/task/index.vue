@@ -51,7 +51,6 @@
           <template #default="{ row }">
             <el-button v-if="row.status === 0" type="primary" link size="small" @click="startTask(row)">开始</el-button>
             <el-button v-if="row.status === 1" type="success" link size="small" @click="goCollect(row.id)">采集</el-button>
-            <el-button type="primary" link size="small" @click="viewDetail(row)">详情</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -72,11 +71,12 @@
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { getFollowupTaskList, startFollowupTask } from '@/api/followup'
 
 const router = useRouter()
+const route = useRoute()
 const loading = ref(false)
 const tableData = ref([])
 const total = ref(0)
@@ -138,11 +138,8 @@ const startTask = async (row) => {
 }
 
 const goCollect = (id) => {
-  router.push(`/followup/task/collect/${id}`)
-}
-
-const viewDetail = (row) => {
-  router.push(`/followup/task/detail/${row.id}`)
+  const base = route.path.startsWith('/grid') ? '/grid' : '/followup'
+  router.push(`${base}/task/collect/${id}`)
 }
 
 onMounted(() => {

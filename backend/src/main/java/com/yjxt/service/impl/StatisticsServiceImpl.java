@@ -144,7 +144,8 @@ public class StatisticsServiceImpl implements StatisticsService {
         if (workerId != null) {
             LambdaQueryWrapper<GridWorker> gwWrapper = new LambdaQueryWrapper<>();
             gwWrapper.eq(GridWorker::getUserId, workerId)
-                     .eq(GridWorker::getDeleted, 0);
+                     .eq(GridWorker::getDeleted, 0)
+                     .last("LIMIT 1");
             GridWorker worker = gridWorkerMapper.selectOne(gwWrapper);
             if (worker != null) {
                 gridWorkerId = worker.getId();
