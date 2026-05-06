@@ -125,6 +125,8 @@
 
 <script setup>
 import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
+
+let pollingTimer = null
 import { ElMessage } from 'element-plus'
 import { Microphone, Loading } from '@element-plus/icons-vue'
 import { getContactList, getMessages, sendMessage as sendMessageApi } from '@/api/contact'
@@ -319,6 +321,7 @@ const cleanupAudioResources = () => {
 }
 
 onUnmounted(() => {
+  if (pollingTimer) { clearInterval(pollingTimer); pollingTimer = null }
   cleanupAudioResources()
   audioChunks = []
 })
@@ -418,6 +421,10 @@ onMounted(async () => {
   } catch (error) {
     console.error('获取联系人列表失败:', error)
   }
+  // 每 3 秒轮询新消息
+  pollingTimer = setInterval(() => {
+    if (selectedFamily.value) loadMessages(selectedFamily.value)
+  }, 3000)
 })
 </script>
 

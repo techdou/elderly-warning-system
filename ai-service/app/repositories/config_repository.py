@@ -162,22 +162,20 @@ class ConfigRepository:
     def get_thresholds(db: Session) -> Dict[str, Any]:
         """获取所有阈值配置，按分类组织"""
         configs = ConfigRepository.get_all_configs(db)
-        
         result = {
             "blood_pressure": {},
             "blood_sugar": {},
             "heart_rate": {},
             "model": {}
         }
-        
         for config in configs:
             if config.config_type == 'threshold' or config.config_type == 'weight':
                 category = config.category
-                if category in result:
-                    key = config.config_key
-                    try:
-                        result[category][key] = float(config.config_value)
-                    except ValueError:
-                        result[category][key] = config.config_value
-        
+                if category not in result:
+                    result[category] = {}
+                key = config.config_key
+                try:
+                    result[category][key] = float(config.config_value)
+                except ValueError:
+                    result[category][key] = config.config_value
         return result
