@@ -481,6 +481,11 @@ const getStatusName = (status) => {
   return map[status] || status
 }
 
+const getStatusFromCode = (code) => {
+  const map = { 0: 'pending', 1: 'replied', 2: 'completed', 3: 'cancelled' }
+  return map[code] || 'pending'
+}
+
 const getList = async () => {
   loading.value = true
   try {
@@ -586,13 +591,30 @@ const handleReply = async () => {
   }
 }
 
+let consultationPollingTimer = null
+
 onMounted(() => {
   getList()
   fetchElderlyList()
+  // 每 3 秒轮询当前问诊的新回复
+  consultationPollingTimer = setInterval(async () => {
+    if (currentConsultation.value && currentConsultation.value.id) {
+      try {
+        const res = await getConsultationDetail(currentConsultation.value.id)
+        if (res.data) {
+          currentConsultation.value = {
+            ...currentConsultation.value,
+            replies: res.data.replies || res.data.messages || [],
+            status: getStatusFromCode(res.data.status)
+          }
+        }
+      } catch (e) { /* ignore polling errors */ }
+    }
+  }, 3000)
 })
 
 onUnmounted(() => {
-  // 清理录音资源
+  if (consultationPollingTimer) { clearInterval(consultationPollingTimer); consultationPollingTimer = null }
   cleanupAudioResources()
   audioChunks = []
 })

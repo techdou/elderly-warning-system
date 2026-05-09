@@ -46,7 +46,8 @@ public class SecurityConfig {
             "/swagger-ui/**",
             "/v3/api-docs/**",
             "/webjars/**",
-            "/ai/status"
+            "/ai/status",
+            "/uploads/**"
     };
     
     @Bean

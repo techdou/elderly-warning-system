@@ -108,7 +108,10 @@ const loading = ref(false)
 const roles = [
   { value: 'family', label: '家属', icon: '👨‍👩‍👦' },
   { value: 'followup', label: '随访员', icon: '🏃' },
-  { value: 'doctor', label: '医生', icon: '🩺' }
+  { value: 'doctor', label: '医生', icon: '🩺' },
+  { value: 'grid_admin', label: '社区管理员', icon: '🏢' },
+  { value: 'grid_worker', label: '网格员', icon: '📍' },
+  { value: 'admin', label: '管理员', icon: '⚙️' }
 ]
 
 const registerForm = reactive({

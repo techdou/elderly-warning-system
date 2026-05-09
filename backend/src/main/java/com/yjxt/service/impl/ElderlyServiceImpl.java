@@ -107,7 +107,8 @@ public class ElderlyServiceImpl implements ElderlyService {
         // 通过用户ID找到网格员ID
         LambdaQueryWrapper<GridWorker> gwWrapper = new LambdaQueryWrapper<>();
         gwWrapper.eq(GridWorker::getUserId, userId)
-                 .eq(GridWorker::getDeleted, 0);
+                 .eq(GridWorker::getDeleted, 0)
+                 .last("LIMIT 1");
         GridWorker worker = gridWorkerMapper.selectOne(gwWrapper);
         
         LambdaQueryWrapper<ElderlyInfo> wrapper = new LambdaQueryWrapper<>();
@@ -311,7 +312,8 @@ public class ElderlyServiceImpl implements ElderlyService {
     public Long getGridWorkerIdByUserId(Long userId) {
         LambdaQueryWrapper<GridWorker> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(GridWorker::getUserId, userId)
-               .eq(GridWorker::getDeleted, 0);
+               .eq(GridWorker::getDeleted, 0)
+               .last("LIMIT 1");
         GridWorker worker = gridWorkerMapper.selectOne(wrapper);
         return worker != null ? worker.getId() : null;
     }

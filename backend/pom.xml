@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.2.3</version>
+        <version>3.5.0</version>
         <relativePath/>
     </parent>
     
@@ -15,7 +15,7 @@
     <artifactId>chronic-disease-monitor</artifactId>
     <version>1.0.0</version>
     <name>chronic-disease-monitor</name>
-    <description>老年人慢性病监测预警系统</description>
+    <description>鑰佸勾浜烘參鎬х梾鐩戞祴棰勮绯荤粺</description>
     
     <properties>
         <java.version>21</java.version>
@@ -129,7 +129,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.11.0</version>
+                <version>3.13.0</version>
                 <configuration>
                     <release>21</release>
                     <encoding>UTF-8</encoding>

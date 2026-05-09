@@ -60,7 +60,7 @@
         <!-- 右侧：评估结果 -->
         <el-col :span="16">
           <div v-if="!assessResult && !trendResult && !healthReport" class="no-result">
-            <el-empty description="请选择老人并点击开始评估，系统将调用多个AI模型进行综合分析" />
+            <el-empty description="请选择老人并点击「开始评估」，系统将调用多个AI模型进行综合分析" />
           </div>
 
           <!-- 评估结果标签页 -->
