@@ -1,5 +1,16 @@
 import request from '@/utils/request'
 
+export function uploadFile(file) {
+  const formData = new FormData()
+  formData.append('file', file)
+  return request({
+    url: '/file/upload',
+    method: 'post',
+    data: formData,
+    headers: { 'Content-Type': 'multipart/form-data' }
+  })
+}
+
 // 获取老年人列表
 export function getElderlyList(params) {
   return request({

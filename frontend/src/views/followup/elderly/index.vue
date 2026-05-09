@@ -123,6 +123,30 @@
         :rules="formRules"
         label-width="100px"
       >
+        <el-form-item label="人像照片">
+          <el-upload
+            class="avatar-uploader"
+            action="#"
+            :auto-upload="true"
+            :show-file-list="false"
+            :http-request="handleAvatarUpload"
+            :before-upload="handleAvatarBeforeUpload"
+            accept="image/jpeg,image/png,image/gif,image/webp"
+          >
+            <img v-if="formData.avatar" :src="formData.avatar" class="avatar-preview" />
+            <div v-else class="avatar-placeholder">
+              <el-icon :size="28"><Plus /></el-icon>
+              <span>上传照片</span>
+            </div>
+          </el-upload>
+          <el-button
+            v-if="formData.avatar"
+            link
+            type="danger"
+            style="margin-left: 12px"
+            @click="handleAvatarRemove"
+          >移除照片</el-button>
+        </el-form-item>
         <el-row :gutter="16">
           <el-col :span="12">
             <el-form-item label="姓名" prop="name">
@@ -213,7 +237,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { Search, Refresh, Plus } from '@element-plus/icons-vue'
-import { getGridElderlyList, addElderly, updateElderly } from '@/api/elderly'
+import { getGridElderlyList, addElderly, updateElderly, uploadFile } from '@/api/elderly'
 import { ElMessage } from 'element-plus'
 
 const router = useRouter()
@@ -242,6 +266,39 @@ const dialogTitle = ref('新增老年人')
 const isEdit = ref(false)
 const submitLoading = ref(false)
 const formRef = ref()
+const avatarUploading = ref(false)
+
+const handleAvatarBeforeUpload = (file) => {
+  const isImage = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'].includes(file.type)
+  const isLt5M = file.size / 1024 / 1024 < 5
+  if (!isImage) {
+    ElMessage.error('只能上传图片文件！')
+    return false
+  }
+  if (!isLt5M) {
+    ElMessage.error('图片大小不能超过 5MB！')
+    return false
+  }
+  return true
+}
+
+const handleAvatarUpload = async (options) => {
+  avatarUploading.value = true
+  try {
+    const res = await uploadFile(options.file)
+    formData.avatar = res.data
+    ElMessage.success('照片上传成功')
+  } catch (error) {
+    console.error('上传失败:', error)
+    ElMessage.error('照片上传失败')
+  } finally {
+    avatarUploading.value = false
+  }
+}
+
+const handleAvatarRemove = () => {
+  formData.avatar = ''
+}
 
 const formData = reactive({
   id: undefined,
@@ -255,7 +312,8 @@ const formData = reactive({
   livingAlone: 0,
   address: '',
   diseaseTypes: [],
-  remark: ''
+  remark: '',
+  avatar: ''
 })
 
 const formRules = {
@@ -283,8 +341,10 @@ const resetForm = () => {
     livingAlone: 0,
     address: '',
     diseaseTypes: [],
-    remark: ''
+    remark: '',
+    avatar: ''
   })
+  avatarUploading.value = false
 }
 
 const handleAdd = () => {
@@ -477,5 +537,42 @@ onMounted(() => {
 
 .el-pagination {
   margin-top: 20px;
+}
+
+.avatar-uploader {
+  :deep(.el-upload) {
+    border: 1px dashed #d9d9d9;
+    border-radius: 6px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+
+    &:hover {
+      border-color: #409eff;
+    }
+  }
+}
+
+.avatar-preview {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  display: block;
+}
+
+.avatar-placeholder {
+  width: 100px;
+  height: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #8c939d;
+  font-size: 12px;
+
+  span {
+    margin-top: 4px;
+  }
 }
 </style>
